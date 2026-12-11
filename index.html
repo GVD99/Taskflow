@@ -1,0 +1,2032 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TaskFlow – Director Economic</title>
+<style>
+:root { color-scheme: light;
+  --bg:#f6f7f9; --card:#ffffff; --ink:#1a2332; --muted:#6b7280; --line:#e5e7eb;
+  --red:#dc2626; --red-bg:#fef2f2; --amber:#d97706; --amber-bg:#fffbeb;
+  --green:#059669; --green-bg:#ecfdf5; --blue:#2563eb; --blue-bg:#eff6ff;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:14px;padding:16px;max-width:1100px;margin:0 auto}
+h1{font-size:18px;font-weight:700}
+h2{font-size:14px;font-weight:600;margin-bottom:8px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:8px}
+.tabs{display:flex;gap:4px;flex-wrap:wrap}
+.tab{padding:7px 14px;border:1px solid var(--line);background:var(--card);border-radius:8px;cursor:pointer;font-size:13px;font-weight:500;color:var(--muted)}
+.tab.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px}
+.sec-title{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.badge{font-size:11px;font-weight:600;padding:2px 8px;border-radius:10px}
+.b-red{background:var(--red-bg);color:var(--red)} .b-amber{background:var(--amber-bg);color:var(--amber)}
+.b-green{background:var(--green-bg);color:var(--green)} .b-blue{background:var(--blue-bg);color:var(--blue)}
+.b-gray{background:#f3f4f6;color:var(--muted)}
+.task{display:flex;align-items:flex-start;gap:10px;padding:9px 6px;border-bottom:1px solid var(--line)}
+.task:last-child{border-bottom:none}
+.task.alerted{background:var(--red-bg);border-radius:8px;margin:2px 0;padding:9px 8px}
+.chk{width:18px;height:18px;min-width:18px;border:2px solid #cbd5e1;border-radius:50%;cursor:pointer;margin-top:1px}
+.chk:hover{border-color:var(--green);background:var(--green-bg)}
+.t-title{font-weight:500;line-height:1.35}
+.t-meta{font-size:12px;color:var(--muted);margin-top:2px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.t-body{flex:1;min-width:0}
+.due-past{color:var(--red);font-weight:600} .due-today{color:var(--amber);font-weight:600}
+.icon-btn{border:none;background:none;cursor:pointer;color:#9ca3af;font-size:14px;padding:2px 5px;border-radius:5px}
+.icon-btn:hover{background:#f3f4f6;color:var(--ink)}
+button.primary{background:var(--ink);color:#fff;border:none;border-radius:8px;padding:8px 16px;font-size:13px;font-weight:600;cursor:pointer}
+button.primary:hover{opacity:.88}
+button.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:7px 14px;font-size:13px;cursor:pointer}
+input,select,textarea{border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;font-family:inherit;background:#fff;color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--blue);outline-offset:-1px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.grow{flex:1;min-width:160px}
+.modal-bg{position:fixed;inset:0;background:rgba(15,23,42,.45);display:flex;align-items:flex-start;justify-content:center;padding:40px 16px;z-index:50;overflow:auto}
+.modal{background:#fff;border-radius:14px;padding:22px;max-width:640px;width:100%;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.modal h2{font-size:17px;margin-bottom:4px}
+.modal .sub{color:var(--muted);font-size:13px;margin-bottom:14px}
+.hint{background:var(--amber-bg);border:1px solid #fde68a;border-radius:8px;padding:10px 12px;font-size:13px;margin:10px 0}
+.notif{background:var(--blue-bg);border:1px solid #bfdbfe;border-radius:8px;padding:10px 12px;font-size:13px;margin-bottom:10px}
+.notif.warn{background:var(--red-bg);border-color:#fecaca}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:12px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;text-align:center}
+.stat .n{font-size:24px;font-weight:700}
+.stat .l{font-size:12px;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;color:var(--muted);font-weight:600;font-size:12px;padding:6px 8px;border-bottom:1px solid var(--line)}
+td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.empty{color:var(--muted);font-size:13px;padding:8px 4px;font-style:italic}
+.proj-dot{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:4px}
+.mini{font-size:12px;color:var(--muted)}
+details summary{cursor:pointer;font-weight:600;font-size:13px;padding:4px 0}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal-h{font-size:11px;color:var(--muted);text-align:center;padding:2px;font-weight:600}
+.cal-c{border:1px solid var(--line);border-radius:8px;min-height:66px;padding:3px;cursor:pointer;background:#fff;overflow:hidden}
+.cal-c:hover{border-color:var(--blue)}
+.cal-c.off{background:transparent;border:none;cursor:default}
+.cal-c.today{border-color:var(--amber);background:var(--amber-bg)}
+.cal-c.sel{outline:2px solid var(--blue)}
+.cal-c.wknd{background:#fafafa}
+.cal-d{font-size:11px;font-weight:600;color:var(--muted)}
+.cal-chip{font-size:10px;padding:1px 4px;border-radius:4px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c-red{background:var(--red-bg);color:var(--red)} .c-blue{background:var(--blue-bg);color:var(--blue)} .c-gray{background:#eceff1;color:#546e7a}
+.c-green{background:var(--green-bg);color:var(--green)} .c-amber{background:var(--amber-bg);color:var(--amber)}
+.wk-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.wk-col{border:1px solid var(--line);border-radius:10px;background:#fff;padding:6px;min-height:160px}
+.wk-col.today{border-color:var(--amber);background:var(--amber-bg)}
+.wk-h{font-size:12px;font-weight:700;text-align:center;padding-bottom:4px;border-bottom:1px solid var(--line);margin-bottom:4px}
+.wk-item{font-size:12px;padding:3px 6px;border-radius:6px;margin-top:4px;cursor:pointer;line-height:1.35}
+.wk-item:hover{outline:1px solid var(--blue)}
+.rev-item{border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-bottom:8px}
+.day-item{padding:4px 0;font-size:13px}
+.idea-body{white-space:pre-wrap;font-size:13px;line-height:1.5;color:var(--ink);margin-top:4px}
+.cl-item{display:flex;gap:6px;font-size:12.5px;padding:2px 0;cursor:pointer;align-items:flex-start}
+.cl-item:hover{color:var(--blue)}
+.cl-item.done{color:var(--muted);text-decoration:line-through}
+.ghost{opacity:.55;border:1px dashed currentColor;background:transparent!important}
+
+#mm-wrap{border:1px solid var(--line);border-radius:10px;background:#fff;height:72vh;overflow:auto;position:relative;background-image:radial-gradient(#e5e7eb 1px,transparent 1px);background-size:24px 24px}
+#mm-canvas{position:relative;transform-origin:0 0}
+#mm-svg{position:absolute;left:0;top:0;pointer-events:none}
+.mm-node{position:absolute;max-width:240px;min-width:90px;padding:7px 11px;border:2px solid #94a3b8;border-radius:10px;background:#fff;font-size:13px;line-height:1.35;cursor:grab;user-select:none;box-shadow:0 1px 3px rgba(0,0,0,.08);white-space:pre-wrap;word-break:break-word}
+.mm-node.root{font-weight:700;font-size:15px;border-width:3px;background:var(--blue-bg)}
+.mm-node.sel{outline:3px solid rgba(37,99,235,.35);box-shadow:0 4px 14px rgba(0,0,0,.15)}
+.mm-node:active{cursor:grabbing}
+.mm-arr{position:absolute;width:18px;height:18px;border-radius:50%;border:1px solid #93c5fd;background:#eff6ff;color:#1d4ed8;font-size:12px;line-height:16px;text-align:center;padding:0;cursor:pointer;z-index:5;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.mm-arr:hover{background:#2563eb;color:#fff}
+.mm-node.st-ok{background:#ecfdf5;color:#6b7280;text-decoration:line-through}
+.mm-node.st-q{background:#fef2f2}
+.mm-tg{display:none;margin-left:6px;padding:0 5px;border-radius:6px;background:#eef2ff;color:#4338ca;font-size:11px;font-weight:600;cursor:pointer;text-decoration:none}
+.mm-tg:hover{background:#c7d2fe}
+.mm-node:hover .mm-tg,.mm-node.sel .mm-tg,.mm-tg.on{display:inline-block}
+.mm-ib{font-size:13px;padding:3px 7px;color:#475569}
+.mm-prog{font-size:12px;color:var(--muted);margin-left:8px}
+.tbar{height:6px;border-radius:3px;background:var(--blue-bg);overflow:hidden}.tbar>div{height:100%;background:var(--green)}
+textarea{width:100%;resize:vertical;line-height:1.5}
+@media(max-width:640px){body{padding:10px}}
+.oc-bar{display:flex;gap:8px;justify-content:flex-end;margin-bottom:6px}
+.oc-q{width:200px;padding:6px 10px}
+.oc-bar button{padding:6px 12px}
+.oc-on{background:var(--ink)!important;color:#fff!important}
+.oc-map{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 130px minmax(0,1fr);gap:0 34px;align-items:start}
+#oc-svg{position:absolute;left:0;top:0;pointer-events:none}
+#oc-svg path{fill:none;stroke:#cbd5e1;stroke-width:1.5}
+.oc-col{position:relative;display:flex;flex-direction:column;gap:14px;padding:6px 0}
+.oc-mid{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;padding-top:68px}
+.oc-oct{width:96px;height:96px;border-radius:50%;background:var(--card);border:1px solid #cbd5e1;display:flex;align-items:center;justify-content:center;font-size:46px;cursor:pointer;user-select:none}
+.oc-node{background:var(--card);border:1px solid var(--line);border-radius:10px}
+.oc-node.open{border-color:#cbd5e1}
+.oc-pill{display:flex;align-items:center;gap:8px;padding:11px 12px;cursor:pointer}
+.oc-ai{font-size:16px;filter:grayscale(.35)}
+.oc-an{font-weight:600;font-size:13.5px;flex:1}
+.oc-ac{font-size:11.5px;color:#9ca3af}
+.oc-ed{display:flex;gap:0;margin-left:auto;white-space:nowrap}
+.oc-kids{border-top:1px solid var(--line);padding:4px 6px 6px}
+.oc-item{border-radius:8px}
+.oc-item.open{background:#f8fafc}
+.oc-row{display:flex;gap:8px;align-items:flex-start;padding:7px 6px;cursor:pointer;border-radius:8px}
+.oc-row:hover{background:#f1f5f9}
+.oc-chev{color:#9ca3af;width:10px;font-weight:600}
+.oc-t{flex:1;font-size:13px;line-height:1.4}
+.oc-item.open>.oc-row .oc-t{font-weight:600}
+.oc-in{color:#9ca3af;font-weight:400}
+.oc-det{padding:0 10px 10px 24px;font-size:12.5px;line-height:1.5}
+.oc-s{color:var(--muted)}
+.oc-sec{margin-top:9px}
+.oc-lbl{font-size:10.5px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:#9ca3af;margin-bottom:3px}
+.oc-if{display:flex;gap:8px;padding:4px 0;border-bottom:1px solid #eef0f3}
+.oc-if:last-child{border-bottom:none}
+.oc-dot{width:7px;height:7px;border-radius:50%;margin-top:6px;flex:none}
+.oc-ok{background:#86b89a}.oc-warn{background:#d9b877}.oc-bad{background:#d39a9a}
+.oc-a{color:var(--muted)}
+.oc-fc{padding:4px 0;border-bottom:1px solid #eef0f3}
+.oc-fc:last-child{border-bottom:none}
+.oc-fh{font-weight:500}
+.oc-fd{color:var(--muted)}
+.oc-b{margin:0;padding-left:16px}
+.oc-f{background:#f1f5f9;border-radius:6px;padding:6px 9px;font-family:ui-monospace,Consolas,monospace;font-size:12px}
+.oc-at{color:#8a6d3b}
+.oc-tm{margin-top:9px;font-size:11.5px;color:#9ca3af}
+.oc-v0{color:#b08a4a}
+.oc-calc{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px;border:1px solid var(--line);border-radius:8px;padding:8px;background:#fff}
+.oc-calc label{font-size:11.5px;color:var(--muted);display:flex;flex-direction:column;gap:2px}
+.oc-calc label.oc-ck{flex-direction:row;align-items:center;gap:6px;color:var(--ink);font-size:12.5px}
+.oc-calc input[type=number]{padding:5px 8px}
+.oc-res{grid-column:1/-1}
+.oc-why{color:#9ca3af;font-size:11.5px}
+.oc-add{padding:4px 10px!important;font-size:12px!important;color:var(--muted)!important;margin-top:4px}
+.oc-empty{color:#9ca3af;font-size:12.5px;padding:8px}
+.oc-found{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px}
+.oc-fn{font-size:11.5px;color:#9ca3af;padding:4px 6px}
+@media(max-width:720px){.oc-map{grid-template-columns:1fr;gap:10px}.oc-mid{order:-1;padding-top:0}.oc-oct{width:64px;height:64px;font-size:30px}.oc-q{flex:1}}
+</style>
+</head>
+<body>
+<div class="top">
+  <h1>TaskFlow <span class="mini">· Director Economic</span> <span id="prof-box"></span></h1>
+  <div class="tabs">
+    <div class="tab on" data-tab="azi" onclick="setTab('azi')">Azi</div>
+    <div class="tab" data-tab="calendar" onclick="setTab('calendar')">📅 Calendar</div>
+    <div class="tab" data-tab="toate" onclick="setTab('toate')">Toate</div>
+    <div class="tab" data-tab="proiecte" onclick="setTab('proiecte')">Proiecte</div>
+    <div class="tab" data-tab="mindmap" onclick="setTab('mindmap')">🧠 Mindmap</div>
+<div class="tab" data-tab="caracatita" onclick="setTab('caracatita')">🐙 Caracatița</div>
+    <div class="tab" data-tab="idei" onclick="setTab('idei')">💡 Idei</div>
+    <div class="tab" data-tab="rapoarte" onclick="setTab('rapoarte')">Rapoarte</div>
+    <div class="tab" data-tab="setari" onclick="setTab('setari')">Setări</div>
+  </div>
+</div>
+<div id="storage-bar"></div>
+<div id="notifs"></div>
+<div id="view"></div>
+<div id="modal-root"></div>
+
+<script>
+'use strict';
+const KEY='detaskflow_v1';
+const TYPE_LABEL={urgent:'Prioritar',normal:'Normal',imbunatatit:'De îmbunătățit',waiting:'În așteptare'};
+const RECUR_LABEL={zi:'zilnic',sapt:'săptămânal',luna:'lunar',trim:'trimestrial',sem:'semestrial',an:'anual'};
+const COLORS=['#2563eb','#059669','#d97706','#7c3aed','#dc2626','#0891b2','#be185d','#4d7c0f'];
+
+/* ---------- date utils ---------- */
+function today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function addDays(iso,n){const d=new Date(iso+'T12:00:00');d.setDate(d.getDate()+n);return d.toISOString().slice(0,10);}
+function addWorkDays(iso,n){let d=new Date(iso+'T12:00:00'),added=0;while(added<n){d.setDate(d.getDate()+1);const w=d.getDay();if(w!==0&&w!==6)added++;}return d.toISOString().slice(0,10);}
+function fmt(iso){if(!iso)return'';const d=new Date(iso+'T12:00:00');return d.toLocaleDateString('ro-RO',{day:'numeric',month:'short'});}
+function daysDiff(iso){const a=new Date(today()+'T12:00:00'),b=new Date(iso+'T12:00:00');return Math.round((b-a)/86400000);}
+function addMonths(iso,n){const d=new Date(iso+'T12:00:00');const day=d.getDate();d.setMonth(d.getMonth()+n);if(d.getDate()!==day)d.setDate(0);return d.toISOString().slice(0,10);}
+function nextRecur(iso,r){return r==='zi'?addDays(iso,1):r==='sapt'?addDays(iso,7):r==='luna'?addMonths(iso,1):r==='trim'?addMonths(iso,3):r==='sem'?addMonths(iso,6):addMonths(iso,12);}
+/* ocurențele viitoare ale unui task recurent, într-un interval */
+function occurrencesIn(tk,from,to){
+  const out=[];if(!tk.recur||tk.status!=='active')return out;
+  let d=tk.deadline,guard=0;
+  while(guard++<500){
+    d=nextRecur(d,tk.recur);
+    if(tk.until&&d>tk.until)break;
+    if(d>to)break;
+    if(d>=from)out.push(d);
+  }
+  return out;
+}
+function escalated(tk){return tk.type==='normal'&&tk.status==='active'&&daysDiff(tk.deadline)<=2;}
+
+/* ---------- state ---------- */
+function seed(){
+  const ps=['Echipa economic (operațional)','Situații financiare – Mediu','Situații financiare – Fiscal','Situații financiare – Contabil','Proceduri & înregistrări contabile','Proiecte conexe'];
+  return {projects:ps.map((n,i)=>({id:'p'+(i+1),name:n,color:COLORS[i%COLORS.length]})),
+    tasks:[],ideas:[],deletedLog:[],dayLog:{},lastOpen:null,nextId:1};
+}
+let S=null, ROOT=null, VIEWALL=false, fileHandle=null, fileName='', storageStatus='local';
+function toRoot(d){
+  if(!d)return null;
+  if(d.profiles&&d.profiles.length)return d;
+  if(d.projects&&d.tasks)return {profiles:[{id:'u1',name:'George',data:d}],active:'u1',savedAt:d.savedAt||null};
+  return null;
+}
+function activeData(){const p=ROOT.profiles.find(x=>x.id===ROOT.active)||ROOT.profiles[0];ROOT.active=p.id;return p.data;}
+const FS_OK = typeof window.showSaveFilePicker === 'function';
+
+/* IndexedDB pentru a ține minte fișierul de date între sesiuni */
+function idb(){return new Promise((res,rej)=>{const r=indexedDB.open('taskflow_kv',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});}
+async function idbGet(k){try{const db=await idb();return await new Promise((res,rej)=>{const t=db.transaction('kv').objectStore('kv').get(k);t.onsuccess=()=>res(t.result);t.onerror=()=>rej(t.error);});}catch(e){return null;}}
+async function idbSet(k,v){try{const db=await idb();await new Promise((res,rej)=>{const t=db.transaction('kv','readwrite').objectStore('kv').put(v,k);t.onsuccess=()=>res();t.onerror=()=>rej(t.error);});}catch(e){}}
+
+function migrateOne(d){if(!d)return d;(d.projects||[]).forEach(p=>{if(!p.status)p.status='activ';if(p.obj==null)p.obj='';});(d.tasks||[]).forEach(t=>{if(!t.deps)t.deps=[];});if(!d.ideas)d.ideas=[];if(!d.projects)d.projects=seed().projects;if(!d.tasks)d.tasks=[];if(!d.deletedLog)d.deletedLog=[];if(!d.dayLog)d.dayLog={};if(!d.nextId)d.nextId=1;if(!d.cfg)d.cfg={urg:2,norm:0,imb:30,wait:5};if(!d.autoLog)d.autoLog=[];return d;}
+function migrate(){if(ROOT&&ROOT.team)delete ROOT.team;migrateOne(S);if(ROOT&&ROOT.profiles)ROOT.profiles.forEach(p=>migrateOne(p.data));}
+
+/* ---------- sincronizare cloud (GitHub Gist) ---------- */
+let GH=null,cloudStatus='off',lastCloudStamp=null,cloudTimer=null,cloudReady=false; /* cloudReady: nu scriu în cloud până nu am citit o dată cu succes de acolo */
+try{GH=JSON.parse(localStorage.getItem('detaskflow_gh'))||null;}catch(e){GH=null;}
+async function ghApi(path,method,body){
+  const r=await fetch('https://api.github.com'+path,{method:method||'GET',
+    headers:{'Authorization':'Bearer '+GH.token,'Accept':'application/vnd.github+json','Content-Type':'application/json'},
+    body:body?JSON.stringify(body):undefined});
+  if(!r.ok)throw new Error('GitHub '+r.status+': '+(await r.text()).slice(0,180));
+  return r.json();
+}
+async function gistText(g){
+  const f=g.files&&g.files['taskflow-date.json'];
+  if(!f)throw new Error('Fișierul taskflow-date.json lipsește din gist.');
+  if(f.truncated){const r=await fetch(f.raw_url);return await r.text();}
+  return f.content;
+}
+async function loadFromCloud(){
+  const dr=toRoot(JSON.parse(await gistText(await ghApi('/gists/'+GH.gistId))));
+  if(dr){lastCloudStamp=dr.savedAt||null;if(!ROOT||!ROOT.savedAt||(dr.savedAt||'')>=(ROOT.savedAt||''))ROOT=dr;}
+  cloudStatus='ok';cloudReady=true;
+}
+function writeCloud(){
+  if(!GH||!GH.gistId||!cloudReady)return;
+  clearTimeout(cloudTimer);
+  cloudTimer=setTimeout(async()=>{
+    try{
+      cloudStatus='sync';renderStorageBar();
+      try{ /* protecție: alt dispozitiv a scris între timp? */
+        const dr=toRoot(JSON.parse(await gistText(await ghApi('/gists/'+GH.gistId))));
+        if(dr&&dr.savedAt&&lastCloudStamp&&dr.savedAt>lastCloudStamp){
+          if(confirm('⚠️ Datele din cloud au fost modificate de pe alt dispozitiv.\n\nOK = încarcă versiunea din cloud (modificările locale nesalvate se pierd)\nAnulează = suprascrie cloud-ul cu datele de aici')){
+            ROOT=dr;S=activeData();migrate();lastCloudStamp=dr.savedAt;
+            try{localStorage.setItem(KEY,JSON.stringify(ROOT));}catch(e){}
+            cloudStatus='ok';boot(false);return;
+          }
+        }
+      }catch(e){}
+      await ghApi('/gists/'+GH.gistId,'PATCH',{files:{'taskflow-date.json':{content:JSON.stringify(ROOT,null,1)}}});
+      lastCloudStamp=ROOT.savedAt;cloudStatus='ok';renderStorageBar();
+    }catch(e){cloudStatus='error';renderStorageBar();}
+  },1200);
+}
+async function connectGithub(){
+  const inp=document.getElementById('gh-token');
+  const tok=(inp?inp.value:'').trim();
+  if(!tok){alert('Lipește token-ul GitHub (începe de regulă cu ghp_).');return;}
+  GH={token:tok,gistId:null};
+  try{
+    const list=await ghApi('/gists?per_page=100');
+    const g=list.find(x=>x.files&&x.files['taskflow-date.json']);
+    if(g){
+      GH.gistId=g.id;localStorage.setItem('detaskflow_gh',JSON.stringify(GH));
+      await loadFromCloud();S=activeData();migrate();save();boot(false);
+    }else{
+      const created=await ghApi('/gists','POST',{description:'TaskFlow — date (nu șterge)',public:false,files:{'taskflow-date.json':{content:JSON.stringify(ROOT,null,1)}}});
+      GH.gistId=created.id;localStorage.setItem('detaskflow_gh',JSON.stringify(GH));cloudReady=true;
+      lastCloudStamp=ROOT.savedAt;cloudStatus='ok';render();
+    }
+    alert('☁️ Sincronizarea cloud e activă pe acest dispozitiv. Repetă conectarea (același token) pe fiecare dispozitiv.');
+  }catch(e){
+    GH=null;localStorage.removeItem('detaskflow_gh');cloudStatus='error';render();
+    alert('Conectarea a eșuat: '+e.message+'\n\nVerifică: token clasic cu bifă pe scope-ul „gist”, copiat complet.');
+  }
+}
+async function retryCloud(){
+  cloudStatus='sync';renderStorageBar();
+  try{await withTimeout(loadFromCloud(),8000);S=activeData();migrate();boot(false);}
+  catch(e){cloudStatus='error';renderStorageBar();}
+}
+function disconnectGithub(){
+  if(!confirm('Deconectezi sincronizarea cloud pe acest dispozitiv? Datele din cloud rămân neatinse.'))return;
+  GH=null;localStorage.removeItem('detaskflow_gh');cloudStatus='off';render();
+}
+
+let writeTimer=null,lastFileStamp=null;
+function writeFile(){
+  if(!fileHandle||storageStatus!=='file')return;
+  clearTimeout(writeTimer);
+  writeTimer=setTimeout(async()=>{
+    try{
+      /* protecție multi-PC: verifică dacă alt calculator a modificat fișierul între timp */
+      try{
+        const f=await fileHandle.getFile();const txt=await f.text();
+        if(txt.trim()){
+          const dr=toRoot(JSON.parse(txt));
+          if(dr&&dr.savedAt&&lastFileStamp&&dr.savedAt>lastFileStamp){
+            if(confirm('⚠️ Fișierul de date a fost modificat între timp de pe alt PC.\n\nOK = încarcă versiunea mai nouă din fișier (modificările locale din această sesiune se pierd)\nAnulează = suprascrie fișierul cu datele de aici')){
+              ROOT=dr;S=activeData();migrate();lastFileStamp=dr.savedAt;
+              try{localStorage.setItem(KEY,JSON.stringify(ROOT));}catch(e){}
+              boot(false);return;
+            }
+          }
+        }
+      }catch(e){}
+      const w=await fileHandle.createWritable();await w.write(JSON.stringify(ROOT,null,1));await w.close();
+      lastFileStamp=ROOT.savedAt;
+    }
+    catch(e){storageStatus='error';renderStorageBar();}
+  },400);
+}
+function save(){
+  ROOT.savedAt=new Date().toISOString();
+  try{localStorage.setItem(KEY,JSON.stringify(ROOT));}catch(e){}
+  writeFile();
+  writeCloud();
+}
+async function loadFromFile(){
+  const f=await fileHandle.getFile();fileName=f.name;
+  const txt=await f.text();
+  if(txt.trim()){
+    const dr=toRoot(JSON.parse(txt));
+    if(dr){ lastFileStamp=dr.savedAt||null; if(!ROOT||!ROOT.savedAt||(dr.savedAt||'')>=(ROOT.savedAt||'')) ROOT=dr; }
+  }
+  storageStatus='file';
+}
+async function adoptHandle(h,preferFile){
+  fileHandle=h;fileName=h.name||'';await idbSet('handle',h);
+  let dr=null;
+  try{const f=await h.getFile();const txt=await f.text();if(txt.trim())dr=toRoot(JSON.parse(txt));}catch(e){}
+  if(dr){
+    lastFileStamp=dr.savedAt||null;
+    const localHasData=ROOT&&ROOT.profiles&&ROOT.profiles.some(p=>(p.data.tasks&&p.data.tasks.length)||(p.data.ideas&&p.data.ideas.length));
+    if(!localHasData||preferFile||(dr.savedAt||'')>=(ROOT.savedAt||'')){ROOT=dr;}
+    else if(confirm('Atât fișierul cât și datele locale conțin informații.\n\nOK = folosește datele din fișier (recomandat)\nAnulează = păstrează datele locale și suprascrie fișierul')){ROOT=dr;}
+  }
+  S=activeData();migrate();storageStatus='file';save();boot(false);
+}
+async function connectFile(){ /* conectare la fișier EXISTENT — încarcă datele lui */
+  if(!FS_OK){alert('Acest browser nu suportă lucrul direct cu fișiere. Folosește Chrome sau Edge, sau butoanele Export/Import JSON.');return;}
+  try{
+    const hs=await window.showOpenFilePicker({types:[{description:'Date TaskFlow (JSON)',accept:{'application/json':['.json']}}]});
+    const h=hs[0];
+    const p=await h.requestPermission({mode:'readwrite'});
+    if(p!=='granted'){alert('Nu am primit permisiunea de scriere pe fișier — sincronizarea nu poate porni.');return;}
+    await adoptHandle(h,true);
+  }catch(e){
+    if(e&&e.name==='AbortError')return; /* utilizatorul a anulat */
+    alert('Nu am putut conecta fișierul.\nMotiv tehnic: '+(e&&e.message?e.message:e)+'\n\nDacă fișierul e pe discul virtual pCloud (P:), mută-l într-un folder pCloud Sync de pe discul local (ex. C:\\pCloud Sync\\) și încearcă din nou.');
+  }
+}
+async function createFile(){ /* creare fișier NOU cu datele de aici */
+  if(!FS_OK){alert('Acest browser nu suportă lucrul direct cu fișiere. Folosește Chrome sau Edge, sau butoanele Export/Import JSON.');return;}
+  try{
+    const h=await window.showSaveFilePicker({suggestedName:'taskflow-date.json',types:[{description:'Date TaskFlow (JSON)',accept:{'application/json':['.json']}}]});
+    await adoptHandle(h,false);
+  }catch(e){
+    if(e&&e.name==='AbortError')return;
+    alert('Nu am putut crea fișierul.\nMotiv tehnic: '+(e&&e.message?e.message:e));
+  }
+}
+async function reconnectFile(){
+  try{
+    const p=await fileHandle.requestPermission({mode:'readwrite'});
+    if(p==='granted'){await loadFromFile();S=activeData();boot(false);}
+  }catch(e){storageStatus='error';renderStorageBar();}
+}
+function renderStorageBar(){
+  const el=document.getElementById('storage-bar');if(!el)return;
+  let h='';
+  if(GH&&GH.gistId){
+    if(cloudStatus==='error')h+='<div class="notif warn">☁️ Nu am putut citi datele din cloud'+(cloudReady?'':' la pornire — până nu reușesc, nu scriu nimic în cloud, ca să nu suprascriu datele de pe alt dispozitiv')+'. Verifică internetul sau token-ul (în Setări). <button class="ghost" onclick="retryCloud()">↻ Reîncearcă</button></div>';
+    else h+='<div class="mini" style="margin-bottom:8px;color:var(--green)">☁️ Cloud GitHub '+(cloudStatus==='sync'?'— se sincronizează…':'sincronizat — accesibil de pe orice dispozitiv')+'</div>';
+  }
+  if(storageStatus==='file')h+='<div class="mini" style="margin-bottom:8px;color:var(--green)">💾 Fișier local conectat: „'+esc(fileName)+'”</div>';
+  else if(storageStatus==='needs-perm')h+='<div class="notif">💾 Fișierul de date „'+esc(fileName||'taskflow-date.json')+'” așteaptă reconectarea. <button class="ghost" onclick="reconnectFile()">Reconectează (1 click)</button></div>';
+  else if(storageStatus==='error')h+='<div class="notif warn">⚠️ Eroare la scrierea în fișier. Datele rămân salvate local. <button class="ghost" onclick="connectFile()">Reconectează fișierul</button></div>';
+  else if(FS_OK&&!(GH&&GH.gistId))h+='<div class="notif">Datele se salvează doar în acest browser. Recomandat: activează sincronizarea cloud din Setări (funcționează pe orice dispozitiv), sau conectează un fișier pCloud: <button class="ghost" onclick="connectFile()">📂 Fișier existent</button> <button class="ghost" onclick="createFile()">＋ Fișier nou</button></div>';
+  el.innerHTML=h;
+}
+function proj(id){return S.projects.find(p=>p.id===id)||{name:'—',color:'#999'};}
+function projOpen(){return S.projects.filter(p=>p.status!=='incheiat');}
+function projStats(pid){const all=S.tasks.filter(x=>x.projectId===pid);const done=all.filter(x=>x.status==='done').length;const act=all.filter(x=>x.status==='active');const over=act.filter(x=>x.deadline<today()).length;return {done,active:act.length,over,total:done+act.length,pct:(done+act.length)?Math.round(100*done/(done+act.length)):0};}
+function dl(date){if(!S.dayLog[date])S.dayLog[date]={proposed:[],completed:[]};return S.dayLog[date];}
+function uid(){return 't'+(S.nextId++);}
+
+/* ---------- expiry engine ---------- */
+let bootNotifs=[];
+function processExpiries(){
+  const t=today();
+  const keep=[];
+  for(const tk of S.tasks){
+    if(tk.status!=='active'||!tk.deadline||tk.deadline>=t){keep.push(tk);continue;}
+    if(tk.recur){ // recurring: auto-expire, roll forward
+      let missed=0,d=tk.deadline;
+      while(d<t){d=nextRecur(d,tk.recur);missed++;}
+      if(tk.until&&d>tk.until){
+        tk.status='done';tk.doneAt=t;
+        bootNotifs.push({txt:'🏁 „'+tk.title+'” — seria recurentă s-a încheiat (până la '+fmt(tk.until)+').'});
+        continue;
+      }
+      tk.missed=(tk.missed||0)+missed;tk.deadline=d;
+      (tk.postponements=tk.postponements||[]).push({date:t,auto:true,kind:'recurent'});
+      bootNotifs.push({txt:'🔁 „'+tk.title+'” (recurent) a expirat automat și a fost mutat la '+fmt(d)+'.'});
+      keep.push(tk);
+    } else if(tk.until&&tk.deadline>tk.until){ // a depășit data de expirare
+      tk.status='done';tk.doneAt=t;
+      bootNotifs.push({txt:'🏁 „'+tk.title+'” a expirat (data limită '+fmt(tk.until)+') și a fost închis.'});
+      continue;
+    } else if(tk.type==='normal'){ // normal: rolls to current day, no pressure, no delete
+      const old=tk.deadline;tk.deadline=t;tk.rolls=(tk.rolls||0)+1;
+      (tk.postponements=tk.postponements||[]).push({date:t,auto:true,from:old,to:t,kind:'normal'});
+      bootNotifs.push({txt:'🔄 „'+tk.title+'” (normal) a fost reportat pe azi'+(tk.rolls>1?' (a '+tk.rolls+'-a reportare)':'')+'.'});
+      keep.push(tk);
+    } else if(tk.type==='waiting'){ // waiting on third party: gentle nudge, no limit, no delete
+      const old=tk.deadline;tk.deadline=addWorkDays(t,3);
+      (tk.postponements=tk.postponements||[]).push({date:t,auto:true,from:old,to:tk.deadline,kind:'asteptare'});
+      bootNotifs.push({txt:'⏸ „'+tk.title+'” — încă fără răspuns'+(tk.delegatedTo?' de la '+esc(tk.delegatedTo):'')+'. Trimite un reminder; următoarea verificare: '+fmt(tk.deadline)+'.'});
+      keep.push(tk);
+    } else if(tk.type==='imbunatatit'){ // prelungire automată conform setărilor
+      const old=tk.deadline;tk.deadline=addDays(t,S.cfg.imb);
+      (tk.postponements=tk.postponements||[]).push({date:t,auto:true,from:old,to:tk.deadline,kind:'30zile'});
+      bootNotifs.push({txt:'📅 „'+tk.title+'” (de îmbunătățit) a primit automat termen nou: '+fmt(tk.deadline)+' (+'+S.cfg.imb+' zile).'});
+      keep.push(tk);
+    } else { // urgent
+      tk.renewCount=(tk.renewCount||0);
+      if(tk.renewCount<3){
+        tk.renewCount++;const old=tk.deadline;tk.deadline=addWorkDays(t,S.cfg.urg);tk.alert=true;
+        (tk.postponements=tk.postponements||[]).push({date:t,auto:true,from:old,to:tk.deadline,kind:'urgent'});
+        bootNotifs.push({warn:true,txt:'⚠️ PRIORITAR „'+tk.title+'” neîndeplinit — termen nou '+fmt(tk.deadline)+' (+'+S.cfg.urg+' zile lucrătoare). Amânarea '+tk.renewCount+' din 3.'});
+        keep.push(tk);
+      } else {
+        S.deletedLog.push({title:tk.title,projectId:tk.projectId,createdAt:tk.createdAt,deletedAt:t,postponements:(tk.postponements||[]).length,lastDeadline:tk.deadline});
+        bootNotifs.push({warn:true,txt:'🗑️ PRIORITAR „'+tk.title+'” a fost ȘTERS definitiv după 3 amânări. Îl găsești în Rapoarte → Registru ștergeri.'});
+      }
+    }
+  }
+  S.tasks=keep;
+}
+function boot(checkMorning){
+  migrate();
+  bootNotifs=[];
+  processExpiries();
+  const first=(S.lastOpen!==today());
+  S.lastOpen=today();
+  if(bootNotifs.length){
+    S.autoLog=(S.autoLog||[]).concat(bootNotifs.map(n=>({d:today(),t:n.txt})));
+    if(S.autoLog.length>80)S.autoLog=S.autoLog.slice(-80);
+  }
+  save();
+  render();
+  if(checkMorning&&ROOT.autoBk!==0&&ROOT.lastBk!==today()){
+    ROOT.lastBk=today();save();
+    try{exportData();}catch(e){}
+  }
+  if(checkMorning){
+    const rk=reviewDueKey();
+    reviewPending=(rk&&S.lastReview!==rk)?rk:null;
+    if(first)showMorning();
+    else if(reviewPending)showReview();
+  }
+}
+/* nicio sursă de date (fișier pCloud, cloud) nu are voie să blocheze pornirea aplicației */
+function withTimeout(pr,ms){return Promise.race([pr,new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),ms))]);}
+async function main(){
+  let local=null;try{local=JSON.parse(localStorage.getItem(KEY));}catch(e){}
+  ROOT=toRoot(local)||{profiles:[{id:'u1',name:'George',data:seed()}],active:'u1',savedAt:null};
+  try{
+    fileHandle=await withTimeout(idbGet('handle'),3000).catch(()=>null);
+    if(fileHandle){
+      fileName=fileHandle.name||'';
+      const p=await withTimeout(fileHandle.queryPermission({mode:'readwrite'}),4000);
+      if(p==='granted')await withTimeout(loadFromFile(),6000);
+      else storageStatus='needs-perm';
+    }
+  }catch(e){if(fileHandle)storageStatus='error';}
+  if(GH&&GH.gistId){
+    try{await withTimeout(loadFromCloud(),8000);}catch(e){cloudStatus='error';}
+  }
+  S=activeData();
+  boot(true);
+}
+function switchProfile(id){
+  if(id==='__all'){VIEWALL=true;render();return;}
+  VIEWALL=false;
+  if(ROOT.active!==id){
+    ROOT.active=id;S=activeData();
+    boot(true);
+  } else render();
+}
+function addProfile(){
+  const n=prompt('Numele noului utilizator:');if(!n||!n.trim())return;
+  const id='u'+Date.now();
+  ROOT.profiles.push({id,name:n.trim(),data:seed()});
+  save();switchProfile(id);
+}
+function renameProfile(id){
+  const p=ROOT.profiles.find(x=>x.id===id);if(!p)return;
+  const v=prompt('Nume nou:',p.name);
+  if(v&&v.trim()){p.name=v.trim();save();render();}
+}
+function deleteProfile(id){
+  if(ROOT.profiles.length<=1){alert('Trebuie să rămână cel puțin un utilizator.');return;}
+  const p=ROOT.profiles.find(x=>x.id===id);if(!p)return;
+  const n=p.data.tasks.filter(x=>x.status==='active').length;
+  if(!confirm('Ștergi utilizatorul „'+p.name+'”'+(n?' împreună cu cele '+n+' taskuri active':'')+' și tot istoricul lui? Acțiunea e definitivă.'))return;
+  ROOT.profiles=ROOT.profiles.filter(x=>x.id!==id);
+  if(ROOT.active===id){ROOT.active=ROOT.profiles[0].id;S=activeData();}
+  save();boot(false);
+}
+function totalRow(tk,pr){
+  const p=pr.data.projects.find(x=>x.id===tk.projectId)||{name:'—',color:'#999'};
+  const d=daysDiff(tk.deadline);
+  const cls=d<0?'due-past':d===0?'due-today':'';
+  const badge=(tk.type==='urgent'||escalated(tk))?'<span class="badge b-red">Prioritar</span>'
+    :tk.type==='waiting'?'<span class="badge b-gray">⏸ Așteaptă'+(tk.delegatedTo?' · '+esc(tk.delegatedTo):'')+'</span>'
+    :tk.type==='normal'?'<span class="badge b-green">Normal</span>':'<span class="badge b-blue">De îmbunătățit</span>';
+  return '<div class="task"><div class="t-body"><div class="t-title">'+esc(tk.title)+'</div>'
+    +'<div class="t-meta"><span><span class="proj-dot" style="background:'+p.color+'"></span>'+esc(p.name)+'</span>'
+    +'<span class="'+cls+'">⏱ '+fmt(tk.deadline)+'</span>'+badge+'</div></div></div>';
+}
+function mergedData(){
+  const m={projects:[],tasks:[],ideas:[],deletedLog:[],dayLog:{},cfg:(S&&S.cfg)||{urg:2,norm:0,imb:30,wait:5},lastOpen:null,nextId:1};
+  for(const pr of ROOT.profiles){
+    for(const p of pr.data.projects)m.projects.push({id:pr.id+'§'+p.id,name:pr.name+' · '+p.name,color:p.color});
+    for(const x of pr.data.tasks)m.tasks.push(Object.assign({},x,{id:pr.id+'§'+x.id,projectId:pr.id+'§'+x.projectId,deps:(x.deps||[]).map(d=>pr.id+'§'+d)}));
+    for(const i of pr.data.ideas||[])m.ideas.push(Object.assign({},i,{id:pr.id+'§'+i.id}));
+    for(const g of pr.data.deletedLog||[])m.deletedLog.push(Object.assign({},g,{projectId:pr.id+'§'+g.projectId}));
+    for(const d of Object.keys(pr.data.dayLog||{})){
+      if(!m.dayLog[d])m.dayLog[d]={proposed:[],completed:[],order:[]};
+      const src=pr.data.dayLog[d];
+      (src.proposed||[]).forEach(id=>m.dayLog[d].proposed.push(pr.id+'§'+id));
+      (src.completed||[]).forEach(c=>m.dayLog[d].completed.push(Object.assign({},c,{id:pr.id+'§'+c.id,projectId:pr.id+'§'+c.projectId})));
+      (src.order||[]).forEach(id=>m.dayLog[d].order.push(pr.id+'§'+id));
+    }
+  }
+  return m;
+}
+
+/* ---------- similarity ---------- */
+function words(s){return s.toLowerCase().replace(/[^\p{L}\p{N} ]/gu,' ').split(/\s+/).filter(w=>w.length>3);}
+function similar(a,b){const wa=new Set(words(a)),wb=new Set(words(b));if(!wa.size||!wb.size)return 0;let inter=0;wa.forEach(w=>{if(wb.has(w))inter++;});return inter/Math.min(wa.size,wb.size);}
+
+/* ---------- actions ---------- */
+function toggleCheck(id,ix){
+  const tk=S.tasks.find(x=>x.id===id);if(!tk||!tk.checklist||!tk.checklist[ix])return;
+  tk.checklist[ix].done=!tk.checklist[ix].done;
+  if(tk.checklist.every(c=>c.done)){save();completeTask(id);return;}
+  save();render();
+}
+function completeTask(id){
+  const tk=S.tasks.find(x=>x.id===id);if(!tk)return;
+  if(tk.checklist&&tk.checklist.some(c=>!c.done)){alert('„'+tk.title+'” are subtaskuri nebifate — se poate închide doar după rezolvarea tuturor.');return;}
+  const od=openDeps(tk);if(od.length&&!confirm('„'+tk.title+'” depinde de taskuri încă deschise:\n• '+od.map(o=>o.title).join('\n• ')+'\n\nÎl închizi oricum?'))return;
+  const t=today();dl(t).completed.push({id:tk.id,title:tk.title,projectId:tk.projectId,type:tk.type});
+  if(tk.recur){
+    const nx=nextRecur(tk.deadline<t?t:tk.deadline,tk.recur);
+    if(tk.until&&nx>tk.until){tk.status='done';tk.doneAt=t;alert('🏁 „'+tk.title+'” — a fost ultima repetare din serie (până la '+fmt(tk.until)+').');}
+    else{tk.deadline=nx;tk.alert=false;tk.done=(tk.done||0)+1;
+      if(tk.checklist)tk.checklist.forEach(c=>c.done=false);}
+  }
+  else{tk.status='done';tk.doneAt=t;}
+  save();render();
+}
+function deleteTask(id){
+  const tk=S.tasks.find(x=>x.id===id);if(!tk)return;
+  if(!confirm('Ștergi „'+tk.title+'”?'))return;
+  S.tasks=S.tasks.filter(x=>x.id!==id);save();render();
+}
+function editDeadline(id){
+  const tk=S.tasks.find(x=>x.id===id);if(!tk)return;
+  function apply(v){
+    if(v&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&v!==tk.deadline){
+      (tk.postponements=tk.postponements||[]).push({date:today(),auto:false,from:tk.deadline,to:v,kind:'manual'});
+      tk.deadline=v;tk.alert=false;if(tk.type==='urgent')tk.renewCount=0;
+      if(tk.type==='normal')tk.manualDue=true;
+      save();render();
+    }
+  }
+  const inp=document.createElement('input');
+  inp.type='date';inp.value=tk.deadline;
+  inp.style.cssText='position:fixed;left:50%;top:30%;width:1px;height:1px;opacity:0;border:0;padding:0';
+  document.body.appendChild(inp);
+  let done=false;
+  const cleanup=()=>{if(!done){done=true;if(inp.parentNode)inp.parentNode.removeChild(inp);}};
+  inp.addEventListener('change',()=>{apply(inp.value);cleanup();});
+  inp.addEventListener('cancel',cleanup);
+  inp.addEventListener('blur',()=>setTimeout(cleanup,400));
+  let picked=false;
+  if(typeof inp.showPicker==='function'){try{inp.showPicker();picked=true;}catch(e){}}
+  if(!picked){cleanup();apply(prompt('Termen nou (AAAA-LL-ZZ):',tk.deadline));}
+}
+function addTask(title,projectId,type,deadline,recur,delegatedTo,proposedToday){
+  const t=today();
+  const tk={id:uid(),title:title.trim(),projectId,type,recur:recur||null,delegatedTo:(delegatedTo||'').trim()||null,
+    deadline:deadline||(type==='imbunatatit'?addDays(t,S.cfg.imb):type==='waiting'?addWorkDays(t,S.cfg.wait):type==='normal'?(S.cfg.norm?addDays(t,S.cfg.norm):t):addWorkDays(t,S.cfg.urg)),
+    status:'active',createdAt:t,renewCount:0,postponements:[],alert:false};
+  S.tasks.push(tk);
+  if(proposedToday)dl(t).proposed.push(tk.id);
+  save();return tk;
+}
+function togglePropose(id){const p=dl(today()).proposed;const i=p.indexOf(id);if(i>=0)p.splice(i,1);else p.push(id);save();render();}
+function azOrder(){if(VIEWALL){ROOT.totalOrder=ROOT.totalOrder||{};const t=today();return ROOT.totalOrder[t]=ROOT.totalOrder[t]||[];}const d=dl(today());if(!d.order)d.order=[];return d.order;}
+function setOrder(ids){if(VIEWALL){ROOT.totalOrder=ROOT.totalOrder||{};ROOT.totalOrder[today()]=ids;}else dl(today()).order=ids;}
+/* rulează fn cu S = datele combinate (în Total) */
+function M(fn){if(!VIEWALL)return fn();const real=S;S=mergedData();try{return fn();}finally{S=real;}}
+function sortByPlan(arr){
+  const o=azOrder();
+  const rk=x=>(x.type==='urgent'||escalated(x))?0:1;
+  return arr.slice().sort((a,b)=>{
+    const ia=o.indexOf(a.id),ib=o.indexOf(b.id);
+    if(ia>=0&&ib>=0)return ia-ib;
+    if(ia>=0)return -1;
+    if(ib>=0)return 1;
+    if(rk(a)!==rk(b))return rk(a)-rk(b);
+    return a.deadline<b.deadline?-1:a.deadline>b.deadline?1:0;
+  });
+}
+/* lista unica a zilei: prioritarele scadente + tot ce am ales cu pin */
+function azToday(){
+  const t=today(),pid=dl(t).proposed;
+  const act=S.tasks.filter(x=>x.status==='active');
+  return sortByPlan(act.filter(x=>
+    ((x.type==='urgent'||escalated(x))&&(x.deadline<=t||pid.includes(x.id)))
+    ||(pid.includes(x.id)&&!(x.type==='urgent'||escalated(x)))
+  ));
+}
+function orderPopup(){return M(()=>{
+  const list=azToday();if(!list.length)return;
+  const rows=list.map((x,i)=>'<div class="rev-item" draggable="true" data-id="'+x.id+'" ondragstart="ordDrag(event)" ondragover="event.preventDefault()" ondrop="ordDrop(event,\''+x.id+'\')" style="display:flex;align-items:center;gap:10px;cursor:grab;padding:6px 10px">'
+    +'<select onchange="ordSet(\''+x.id+'\',this.value)" title="Poziția">'+list.map((_,j)=>'<option value="'+j+'"'+(j===i?' selected':'')+'>'+(j+1)+'</option>').join('')+'</select>'
+    +'<span style="flex:1">'+esc(x.title)+'</span>'
+    +((x.type==='urgent'||escalated(x))?'<span class="badge b-red">Prioritar</span>':'')+'<span class="mini">'+fmt(x.deadline)+'</span></div>').join('');
+  document.getElementById('modal-root').innerHTML='<div class="modal-bg" onclick="if(event.target===this)closeEdit()"><div class="modal" style="max-width:600px"><h2>↕ Ordinea zilei</h2>'
+    +'<div class="sub">Alege poziția din listă sau trage rândurile cu mouse-ul. Ordinea se salvează pe loc.</div><div id="ord-list">'+rows+'</div>'
+    +'<div class="row" style="margin-top:12px;justify-content:flex-end"><button class="primary" onclick="closeEdit()">Gata</button></div></div></div>';
+});}
+let ORD_DRAG=null;
+function ordDrag(ev){ORD_DRAG=ev.currentTarget.getAttribute('data-id');ev.dataTransfer.effectAllowed='move';}
+function ordDrop(ev,targetId){ev.preventDefault();const from=ORD_DRAG;ORD_DRAG=null;if(!from||from===targetId)return;M(()=>{
+  const ids=azToday().map(x=>x.id);const i=ids.indexOf(from),j=ids.indexOf(targetId);if(i<0||j<0)return;
+  ids.splice(i,1);ids.splice(j,0,from);setOrder(ids);save();orderPopup();});}
+function ordSet(id,pos){M(()=>{const ids=azToday().map(x=>x.id);const i=ids.indexOf(id);if(i<0)return;ids.splice(i,1);ids.splice(+pos,0,id);setOrder(ids);save();orderPopup();});}
+function moveTask(id,dir){M(()=>{
+  const list=azToday();
+  const i=list.findIndex(x=>x.id===id);const j=i+dir;
+  if(i<0||j<0||j>=list.length)return;
+  const ids=list.map(x=>x.id);ids.splice(i,1);ids.splice(j,0,id);
+  setOrder(ids);
+  save();render();
+});}
+
+/* ---------- rendering helpers ---------- */
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function dueLabel(tk){
+  const d=daysDiff(tk.deadline);
+  let cls='',txt=fmt(tk.deadline);
+  if(d<0){cls='due-past';txt+=' · depășit';}
+  else if(d===0){cls='due-today';txt+=' · azi';}
+  else if(d<=2){cls='due-today';txt+=' · '+d+' zile';}
+  return '<span class="'+cls+'">⏱ '+txt+'</span>';
+}
+function taskRow(tk,opts){
+  opts=opts||{};
+  const p=proj(tk.projectId);
+  let badges='';
+  if(tk.type==='urgent')badges+='<span class="badge b-red">Prioritar'+(tk.renewCount?' · amânat '+tk.renewCount+'/3':'')+'</span>';
+  else if(tk.type==='waiting')badges+='<span class="badge b-gray">⏸ Așteaptă răspuns</span>';
+  else if(escalated(tk))badges+='<span class="badge b-red">Prioritar · termen aproape</span>';
+  else if(tk.type==='normal')badges+='<span class="badge b-green">Normal'+(tk.manualDue?'':' · azi')+(tk.rolls?' · reportat '+tk.rolls+'x':'')+'</span>';
+  else badges+='<span class="badge b-blue">De îmbunătățit</span>';
+  if(tk.recur)badges+='<span class="badge b-gray">🔁 '+RECUR_LABEL[tk.recur]+(tk.until?' până '+fmt(tk.until):'')+'</span>';
+  else if(tk.until)badges+='<span class="badge b-gray">expiră '+fmt(tk.until)+'</span>';
+  if(tk.delegatedTo)badges+='<span class="badge b-amber">👤 '+esc(tk.delegatedTo)+'</span>';
+  const pinnedNow=dl(today()).proposed.includes(tk.id);
+  if(pinnedNow)badges+='<span class="badge b-amber">📌 azi</span>';
+  const odp=openDeps(tk);if(odp.length)badges+='<span class="badge b-amber" title="'+esc(odp.map(o=>o.title).join(' · '))+'">⛓ așteaptă '+odp.length+'</span>';
+  const unl=unlocks(tk.id);if(unl.length)badges+='<span class="badge b-blue" title="'+esc(unl.map(o=>o.title).join(' · '))+'">🔓 deblochează '+unl.length+'</span>';
+  let clHtml='';
+  if(tk.checklist&&tk.checklist.length){
+    const cd=tk.checklist.filter(c=>c.done).length;
+    badges+='<span class="badge b-gray">☑ '+cd+'/'+tk.checklist.length+'</span>';
+    clHtml='<div style="margin-top:5px">'+tk.checklist.map((c,ix)=>'<div class="cl-item'+(c.done?' done':'')+'" onclick="toggleCheck(\''+tk.id+'\','+ix+')">'+(c.done?'☑':'☐')+' <span>'+esc(c.txt)+'</span></div>').join('')+'</div>';
+  }
+  return '<div class="task'+(tk.alert?' alerted':'')+'">'
+    +'<div class="chk" title="Finalizează" onclick="completeTask(\''+tk.id+'\')"></div>'
+    +'<div class="t-body"><div class="t-title">'+esc(tk.title)+'</div>'
+    +'<div class="t-meta"><span><span class="proj-dot" style="background:'+p.color+'"></span>'+esc(p.name)+'</span>'
+    +dueLabel(tk)+badges+'</div>'+clHtml+'</div>'
+    +('<div>'
+    +(opts.reorder?'<button class="icon-btn" title="Mai sus" onclick="moveTask(\''+tk.id+'\',-1)">▲</button><button class="icon-btn" title="Mai jos" onclick="moveTask(\''+tk.id+'\',1)">▼</button>':'')
+    +'<button class="icon-btn" title="Editează" onclick="editTask(\''+tk.id+'\')">✏️</button>'
+    +'<button class="icon-btn" title="'+(pinnedNow?'Scoate din lista de azi':'Alege pentru azi')+'" onclick="togglePropose(\''+tk.id+'\')">'+(pinnedNow?'📍':'📌')+'</button>'
+    +'<button class="icon-btn" title="Schimbă termenul" onclick="editDeadline(\''+tk.id+'\')">📅</button>'
+    +'<button class="icon-btn" title="Șterge" onclick="deleteTask(\''+tk.id+'\')">✕</button>'
+    +'</div>')+'</div>';
+}
+function section(title,badgeCls,tasks,emptyTxt,opts){
+  return '<div class="card"><div class="sec-title"><h2>'+title+'</h2><span class="badge '+badgeCls+'">'+tasks.length+'</span></div>'
+    +(tasks.length?tasks.map(t=>taskRow(t,opts)).join(''):'<div class="empty">'+emptyTxt+'</div>')+'</div>';
+}
+
+/* ---------- views ---------- */
+let TAB='azi';
+function setTab(t){TAB=t;document.querySelectorAll('.tab').forEach(el=>el.classList.toggle('on',el.dataset.tab===t));render();}
+
+function viewAzi(){
+  const t=today();
+  const active=S.tasks.filter(x=>x.status==='active');
+  const proposedIds=dl(t).proposed;
+  const azi=azToday();
+  const urgents=azi.filter(x=>x.type==='urgent'||escalated(x));
+  const doneToday=dl(t).completed;
+  const propCount=proposedIds.length, doneOfProposed=doneToday.filter(c=>proposedIds.includes(c.id)).length;
+
+  let h='<div class="card" style="padding:9px 14px"><span class="mini">Prioritare: <b style="color:var(--red)">'+urgents.length+'</b> · Alese azi: <b>'+propCount+'</b> · Finalizate: <b style="color:var(--green)">'+doneToday.length+'</b> · Realizare: <b>'+(propCount?Math.round(100*doneOfProposed/propCount):0)+'%</b></span></div>';
+  const qaProj=VIEWALL?(ROOT.profiles.find(x=>x.id===(VA_USER||ROOT.active))||ROOT.profiles[0]).data.projects:S.projects;
+  h+='<div class="card"><div class="row">'
+    +(VIEWALL?'<select id="qa-user" onchange="qaUserChanged(this.value)" title="Pentru cine adaug taskul">'
+        +ROOT.profiles.map(p=>'<option value="'+p.id+'"'+(p.id===(VA_USER||ROOT.active)?' selected':'')+'>👤 '+esc(p.name)+'</option>').join('')+'</select>':'')
+    +'<input class="grow" id="qa-title" placeholder="Task nou… (Enter pentru adăugare)" onkeydown="if(event.key===\'Enter\')quickAdd()">'
+    +'<select id="qa-proj">'+qaProj.filter(p=>p.status!=='incheiat').map(p=>'<option value="'+p.id+'">'+esc(p.name)+'</option>').join('')+'</select>'
+    +'<select id="qa-type"><option value="normal">Normal ('+(S.cfg.norm?'+'+S.cfg.norm+' zile':'azi')+')</option><option value="urgent">Prioritar ('+S.cfg.urg+' zile lucr.)</option><option value="imbunatatit">De îmbunătățit ('+S.cfg.imb+' zile)</option><option value="waiting">În așteptare (verific în '+S.cfg.wait+' zile lucr.)</option></select>'
+    +'<select id="qa-recur"><option value="">fără recurență</option><option value="zi">zilnic</option><option value="sapt">săptămânal</option><option value="luna">lunar</option><option value="trim">trimestrial</option><option value="sem">semestrial</option><option value="an">anual</option></select>'
+    +'<input type="date" id="qa-dead" title="Scadență (opțional — dacă o lași goală se aplică termenul implicit al tipului)" style="width:140px">'
+    +'<label class="mini" title="Data de expirare: după ea taskul nu mai apare (la recurente se oprește seria)">expiră la <input type="date" id="qa-until" style="width:140px"></label>'
+    +'<input id="qa-deleg" placeholder="Delegat către / aștept de la…" style="width:150px">'
+    +'<button class="primary" onclick="quickAdd()">Adaugă</button></div>'
+    +'<div id="qa-hint"></div></div>';
+  h+='<div class="card"><div class="sec-title"><h2>🎯 Ziua mea</h2><span class="badge '+(urgents.length?'b-red':'b-blue')+'">'+azi.length+'</span>'
+    +(urgents.length?'<span class="mini">'+urgents.length+' prioritare</span>':'')
+    +(azi.length>1?'<button class="ghost" style="margin-left:auto;padding:4px 10px" onclick="orderPopup()">↕ Ordonează ziua</button>':'')+'</div>'
+    +(azi.length?azi.map(x=>taskRow(x,{reorder:true})).join('')
+      :'<div class="empty">Nimic pentru azi. Prioritarele apar singure la scadență; restul le alegi din „Toate" cu 📌.</div>')
+    +'</div>';
+  h+='<div class="card"><details'+(doneToday.length?' open':'')+'><summary>✅ Finalizate azi ('+doneToday.length+')</summary>'
+    +(doneToday.length?doneToday.map(c=>'<div class="day-item">✓ '+esc(c.title)+' <span class="mini">· '+esc(proj(c.projectId).name)+'</span></div>').join(''):'<div class="empty">Încă nimic — prima bifă e cea mai grea.</div>')
+    +'</details></div>';
+  return h;
+}
+function editTask(id){
+  const tk=S.tasks.find(x=>x.id===id);if(!tk)return;
+  const projOpts=S.projects.map(p=>'<option value="'+p.id+'"'+(p.id===tk.projectId?' selected':'')+'>'+esc(p.name)+'</option>').join('');
+  const typeOpts=[['normal','Normal'],['urgent','Prioritar'],['imbunatatit','De îmbunătățit'],['waiting','În așteptare']]
+    .map(o=>'<option value="'+o[0]+'"'+(o[0]===tk.type?' selected':'')+'>'+o[1]+'</option>').join('');
+  const recurOpts=[['','fără recurență'],['zi','zilnic'],['sapt','săptămânal'],['luna','lunar'],['trim','trimestrial'],['sem','semestrial'],['an','anual']]
+    .map(o=>'<option value="'+o[0]+'"'+(o[0]===(tk.recur||'')?' selected':'')+'>'+o[1]+'</option>').join('');
+  document.getElementById('modal-root').innerHTML=
+    '<div class="modal-bg" onclick="if(event.target===this)closeEdit()"><div class="modal"><h2>✏️ Editează task</h2>'
+    +'<div class="row" style="margin:12px 0"><input class="grow" id="e-title" value="'+esc(tk.title)+'"></div>'
+    +'<div class="row" style="margin-bottom:10px">'
+    +'<label class="mini">Proiect <select id="e-proj">'+projOpts+'</select></label>'
+    +'<label class="mini">Tip <select id="e-type">'+typeOpts+'</select></label>'
+    +'<label class="mini">Recurență <select id="e-recur">'+recurOpts+'</select></label></div>'
+    +'<div class="row" style="margin-bottom:14px">'
+    +'<label class="mini">Scadență <input type="date" id="e-dead" value="'+tk.deadline+'"></label>'
+    +'<label class="mini">Delegat / aștept de la <input id="e-deleg" value="'+esc(tk.delegatedTo||'')+'" placeholder="—"></label>'
+    +'<label class="mini" title="După această dată taskul nu mai apare; la recurente se oprește seria">Expiră la <input type="date" id="e-until" value="'+(tk.until||'')+'"></label></div>'
+    +'<div class="mini" style="margin-bottom:12px">⛓ Depinde de <span class="mini">(nu poate fi închis până nu se închid acestea)</span>'
+    +'<div id="e-deps" style="margin:4px 0">'+depChips(tk)+'</div>'
+    +'<input id="e-dep-add" list="dl-deps" placeholder="Scrie titlul unui task și apasă Enter…" style="width:100%" onkeydown="if(event.key===\'Enter\'){event.preventDefault();depAdd(\''+aid(tk.id)+'\');}">'
+    +'<datalist id="dl-deps">'+S.tasks.filter(x=>x.status==='active'&&x.id!==tk.id).map(x=>'<option value="'+esc(x.title)+'">').join('')+'</datalist></div>'
+    +'<label class="mini" style="display:block;margin-bottom:14px">Subtaskuri — unul pe rând (taskul se închide doar când toate sunt bifate; șterge rândurile ca să le elimini)'
+    +'<textarea id="e-cl" rows="4" placeholder="- subpunct 1&#10;- subpunct 2">'+esc((tk.checklist||[]).map(c=>c.txt).join('\n'))+'</textarea></label>'
+    +'<div class="row" style="justify-content:flex-end"><button class="ghost" onclick="closeEdit()">Renunță</button>'
+    +'<button class="primary" onclick="saveEdit(\''+aid(tk.id)+'\')">Salvează</button></div></div></div>';
+  setTimeout(()=>{const e=document.getElementById('e-title');if(e)e.focus();},50);
+}
+function depChips(tk){
+  return (tk.deps||[]).map(d=>{const o=S.tasks.find(x=>x.id===d);if(!o)return '';
+    return '<span class="badge '+(o.status==='active'?'b-amber':'b-green')+'" style="margin:2px 4px 2px 0">'+esc(o.title)+(o.status==='active'?'':' ✓')
+      +' <a href="#" onclick="depRemove(\''+aid(tk.id)+'\',\''+d+'\');return false" style="text-decoration:none;color:inherit">✕</a></span>';}).join('')||'<span class="mini">—</span>';
+}
+function depAdd(id){
+  const tk=S.tasks.find(x=>x.id===id);const inp=document.getElementById('e-dep-add');const v=(inp.value||'').trim().toLowerCase();if(!tk||!v)return;
+  const o=S.tasks.find(x=>x.status==='active'&&x.id!==id&&x.title.toLowerCase()===v)||S.tasks.find(x=>x.status==='active'&&x.id!==id&&x.title.toLowerCase().includes(v));
+  if(!o){alert('Nu am găsit un task activ cu acest titlu.');return;}
+  if((o.deps||[]).includes(id)){alert('Dependență circulară: „'+o.title+'” depinde deja de acest task.');return;}
+  tk.deps=tk.deps||[];if(!tk.deps.includes(o.id))tk.deps.push(o.id);
+  inp.value='';document.getElementById('e-deps').innerHTML=depChips(tk);save();
+}
+function depRemove(id,d){const tk=S.tasks.find(x=>x.id===id);if(!tk)return;tk.deps=(tk.deps||[]).filter(x=>x!==d);document.getElementById('e-deps').innerHTML=depChips(tk);save();}
+function openDeps(tk){return (tk.deps||[]).map(d=>S.tasks.find(x=>x.id===d)).filter(o=>o&&o.status==='active');}
+function unlocks(id){return S.tasks.filter(x=>x.status==='active'&&(x.deps||[]).includes(id));}
+function saveEdit(id){
+  const tk=S.tasks.find(x=>x.id===id);if(!tk)return;
+  const title=document.getElementById('e-title').value.trim();
+  if(title)tk.title=title;
+  tk.projectId=document.getElementById('e-proj').value;
+  const newType=document.getElementById('e-type').value;
+  if(newType!==tk.type){tk.type=newType;tk.renewCount=0;tk.alert=false;}
+  tk.recur=document.getElementById('e-recur').value||null;
+  tk.delegatedTo=document.getElementById('e-deleg').value.trim()||null;
+  const d=document.getElementById('e-dead').value;
+  if(/^\d{4}-\d{2}-\d{2}$/.test(d)&&d!==tk.deadline){
+    (tk.postponements=tk.postponements||[]).push({date:today(),auto:false,from:tk.deadline,to:d,kind:'manual'});
+    tk.deadline=d;tk.alert=false;if(tk.type==='normal')tk.manualDue=true;
+  }
+  const u=document.getElementById('e-until').value;tk.until=/^\d{4}-\d{2}-\d{2}$/.test(u)?u:null;
+  const clLines=document.getElementById('e-cl').value.split('\n').map(s=>s.replace(/^[\s•*\-]+/,'').trim()).filter(Boolean);
+  if(clLines.length){
+    const old=tk.checklist||[];
+    tk.checklist=clLines.map(x=>{const o=old.find(c=>c.txt===x);return {txt:x,done:o?o.done:false};});
+  } else tk.checklist=null;
+  save();closeEdit();
+}
+function closeEdit(){document.getElementById('modal-root').innerHTML='';render();}
+function addWaiting(){
+  const el=document.getElementById('w-title');if(!el.value.trim())return;
+  const pid=document.getElementById('w-proj').value,who=document.getElementById('w-who').value,title=el.value;
+  withProjOwner(pid,(realPid)=>{addTask(title,realPid,'waiting',null,null,who,false);});
+  render();
+}
+let VA_USER=null;
+function qaUserChanged(id){
+  VA_USER=id;
+  const pr=ROOT.profiles.find(x=>x.id===id);if(!pr)return;
+  const sel=document.getElementById('qa-proj');
+  if(sel)sel.innerHTML=pr.data.projects.map(p=>'<option value="'+p.id+'">'+esc(p.name)+'</option>').join('');
+}
+function quickAdd(){
+  const ti=document.getElementById('qa-title');if(!ti.value.trim())return;
+  const title=ti.value.trim();
+  if(VIEWALL){ /* în „Total": taskul merge la utilizatorul ales */
+    const pr=ROOT.profiles.find(x=>x.id===(VA_USER||ROOT.active))||ROOT.profiles[0];
+    const real=S;S=pr.data;
+    try{
+      const qd=document.getElementById('qa-dead').value||null;
+      const ntk=addTask(title,document.getElementById('qa-proj').value,document.getElementById('qa-type').value,qd,
+        document.getElementById('qa-recur').value,document.getElementById('qa-deleg').value,true);
+      if(qd&&ntk.type==='normal')ntk.manualDue=true;
+      const qu=document.getElementById('qa-until').value;if(qu)ntk.until=qu;
+    }finally{S=real;}
+    ti.value='';render();
+    const hint=document.getElementById('qa-hint');
+    if(hint)hint.innerHTML='<div class="hint">✅ Adăugat la <b>'+esc(pr.name)+'</b>.</div>';
+    return;
+  }
+  const matches=S.tasks.filter(x=>x.status==='active'&&x.createdAt<today()&&similar(title,x.title)>=0.5);
+  const qd=document.getElementById('qa-dead').value||null;
+  const ntk=addTask(title,document.getElementById('qa-proj').value,document.getElementById('qa-type').value,qd,
+    document.getElementById('qa-recur').value,document.getElementById('qa-deleg').value,true);
+  if(qd&&ntk.type==='normal')ntk.manualDue=true;
+  const qu=document.getElementById('qa-until').value;if(qu)ntk.until=qu;
+  render();
+  if(matches.length){
+    document.getElementById('qa-hint').innerHTML='<div class="hint">💡 Seamănă cu taskuri mai vechi — e un moment bun să le închizi pe cele istorice: '
+      +matches.map(m=>'„'+esc(m.title)+'”').join(', ')+'</div>';
+  }
+}
+
+let SEARCH='';
+function doSearch(v){SEARCH=v;render();const e=document.getElementById('search-box');if(e){e.focus();try{e.setSelectionRange(e.value.length,e.value.length);}catch(x){}}}
+function matchSearch(tk){
+  if(!SEARCH.trim())return true;
+  const q=SEARCH.trim().toLowerCase();
+  return tk.title.toLowerCase().includes(q)
+    ||(tk.delegatedTo||'').toLowerCase().includes(q)
+    ||proj(tk.projectId).name.toLowerCase().includes(q)
+    ||(tk.checklist||[]).some(c=>c.txt.toLowerCase().includes(q));
+}
+function viewToate(){
+  const rank=x=>(x.type==='urgent'||escalated(x))?0:x.type==='normal'?1:x.type==='imbunatatit'?2:3;
+  const act=S.tasks.filter(x=>x.status==='active'&&matchSearch(x))
+    .sort((a,b)=>a.deadline!==b.deadline?(a.deadline<b.deadline?-1:1):rank(a)-rank(b));
+  let h='<div class="card"><div class="row"><input class="grow" id="search-box" placeholder="🔎 Caută în taskuri, subtaskuri, delegați, proiecte…" value="'+esc(SEARCH)+'" oninput="doSearch(this.value)">'
+    +(SEARCH?'<button class="ghost" onclick="doSearch(\'\')">✕ Șterge</button>':'')+'</div></div>';
+  h+='<div class="card"><div class="sec-title"><h2>'+(SEARCH?'Rezultate căutare':'Toate taskurile — după scadență și prioritate')+'</h2><span class="badge b-gray">'+act.length+'</span></div>'
+    +'<p class="mini" style="margin-bottom:8px">📌 = alege pentru lista de azi · 📍 = deja ales. Orice task (în afară de „de îmbunătățit” și „în așteptare”) devine prioritar când scadența e la ≤ 2 zile.</p>'
+    +(act.length?act.map(x=>taskRow(x)).join(''):'<div class="empty">'+(SEARCH?'Nimic găsit pentru „'+esc(SEARCH)+'”.':'Niciun task activ.')+'</div>')+'</div>';
+  const blockers=S.tasks.filter(x=>x.status==='active'&&unlocks(x.id).length).sort((a,b)=>unlocks(b.id).length-unlocks(a.id).length);
+  if(blockers.length)h+='<div class="card"><div class="sec-title"><h2>⛓ Lanțuri de dependențe</h2><span class="badge b-gray">'+blockers.length+'</span></div>'
+    +'<p class="mini" style="margin-bottom:8px">Ce se deblochează dacă închizi fiecare task de mai jos. Dependențele se setează din ✏️ pe task.</p>'
+    +blockers.map(b=>'<div class="rev-item"><b>'+esc(b.title)+'</b> <span class="mini">· '+esc(proj(b.projectId).name)+' · '+fmt(b.deadline)+'</span>'
+      +'<div class="mini" style="margin-top:4px">🔓 '+unlocks(b.id).map(u=>esc(u.title)).join(' · ')+'</div></div>').join('')+'</div>';
+  h+='<div class="card"><div class="sec-title"><h2>⏸ Adaugă „în așteptare”</h2></div>'
+    +'<div class="row"><input class="grow" id="w-title" placeholder="Aștept răspuns pentru… (Enter)" onkeydown="if(event.key===\'Enter\')addWaiting()">'
+    +'<input id="w-who" placeholder="De la cine" style="width:130px">'
+    +'<select id="w-proj">'+projOpen().map(p=>'<option value="'+p.id+'">'+esc(p.name)+'</option>').join('')+'</select>'
+    +'<button class="ghost" onclick="addWaiting()">+ Adaugă</button></div></div>';
+  const done=S.tasks.filter(x=>x.status==='done').sort((a,b)=>b.doneAt<a.doneAt?-1:1).slice(0,50);
+  h+='<div class="card"><details><summary>Arhivă finalizate ('+done.length+')</summary>'
+    +done.map(t=>'<div class="day-item">✓ '+esc(t.title)+' <span class="mini">· '+esc(proj(t.projectId).name)+' · '+fmt(t.doneAt)+'</span></div>').join('')+'</details></div>';
+  return h;
+}
+
+/* ---------- calendar ---------- */
+let CAL=null,CAL_SEL=today();
+function calInit(){if(!CAL){const t=today();CAL={y:+t.slice(0,4),m:+t.slice(5,7)-1};}}
+function calShift(n){CAL.m+=n;if(CAL.m<0){CAL.m=11;CAL.y--;}if(CAL.m>11){CAL.m=0;CAL.y++;}render();}
+function calToday(){CAL=null;CAL_SEL=today();render();}
+function setCalDay(d){CAL_SEL=d;render();}
+let CALMODE='luna',WK_OFF=0,DRAG=null;
+function dragTask(ev,id){DRAG=id;ev.dataTransfer.effectAllowed='move';try{ev.dataTransfer.setData('text/plain',id);}catch(e){}}
+function dropTask(ev,iso){
+  ev.preventDefault();ev.stopPropagation();
+  const id=DRAG||(ev.dataTransfer?ev.dataTransfer.getData('text/plain'):null);DRAG=null;
+  dropApply(id,iso);
+}
+function dropApply(id,iso){
+  const tk=S.tasks.find(x=>x.id===id);if(!tk)return;
+  if(iso<today()){alert('Nu poți muta un task pe o zi din trecut.');return;}
+  if(iso===tk.deadline)return;
+  (tk.postponements=tk.postponements||[]).push({date:today(),auto:false,from:tk.deadline,to:iso,kind:'manual'});
+  tk.deadline=iso;tk.alert=false;
+  if(tk.type==='urgent')tk.renewCount=0;
+  if(tk.type==='normal')tk.manualDue=true;
+  save();render();
+}
+function setCalMode(m){CALMODE=m;render();}
+function weekShift(n){WK_OFF+=n;render();}
+function weekStart(off){const d=new Date(today()+'T12:00:00');const wd=(d.getDay()+6)%7;d.setDate(d.getDate()-wd+off*7);return d.toISOString().slice(0,10);}
+function viewWeek(){
+  const start=weekStart(WK_OFF),t=today();
+  const days=[];for(let i=0;i<5;i++)days.push(addDays(start,i));
+  const byDate={};S.tasks.filter(x=>x.status==='active').forEach(x=>{(byDate[x.deadline]=byDate[x.deadline]||[]).push(x);});
+  const doneBy={};Object.keys(S.dayLog).forEach(d=>{(S.dayLog[d].completed||[]).forEach(c=>{(doneBy[d]=doneBy[d]||[]).push(c);});});
+  const ghostBy={};
+  S.tasks.filter(x=>x.status==='active'&&x.recur).forEach(x=>{
+    occurrencesIn(x,days[0],addDays(start,6)).forEach(d=>{(ghostBy[d]=ghostBy[d]||[]).push(x);});
+  });
+  const names=['Luni','Marți','Miercuri','Joi','Vineri'];
+  let h='<div class="card"><div class="row" style="justify-content:space-between;margin-bottom:10px">'
+    +'<button class="ghost" onclick="weekShift(-1)">← săpt. prec.</button>'
+    +'<h2>Săptămâna '+fmt(days[0])+' – '+fmt(days[4])+'</h2>'
+    +'<span><button class="ghost" onclick="WK_OFF=0;render()">Azi</button> <button class="ghost" onclick="weekShift(1)">săpt. urm. →</button> <button class="ghost" onclick="setCalMode(\'luna\')">📅 Lună</button></span></div>';
+  h+='<div class="wk-grid">';
+  for(let i=0;i<5;i++){
+    const iso=days[i];const ts=(byDate[iso]||[]);const ds=(doneBy[iso]||[]);
+    h+='<div class="wk-col'+(iso===t?' today':'')+'" ondragover="event.preventDefault()" ondrop="dropTask(event,\''+iso+'\')"><div class="wk-h">'+names[i]+'<br><span class="mini">'+fmt(iso)+'</span></div>'
+      +ts.map(x=>'<div class="wk-item '+((x.type==='urgent'||escalated(x))?'c-red':x.type==='waiting'?'c-gray':x.type==='normal'?'c-amber':'c-blue')+'"'+(' draggable="true" ondragstart="dragTask(event,\''+x.id+'\')" style="cursor:grab" title="Click = editare · Trage = mută scadența" onclick="editTask(\''+x.id+'\')"')+'>'+esc(x.title)+'</div>').join('')
+      +ds.map(c=>'<div class="wk-item c-green">✓ '+esc(c.title)+'</div>').join('')
+      +(ghostBy[iso]||[]).map(x=>'<div class="wk-item c-blue ghost" title="Repetare programată — '+RECUR_LABEL[x.recur]+'">🔁 '+esc(x.title)+'</div>').join('')
+      +((!ts.length&&!ds.length&&!(ghostBy[iso]||[]).length)?'<div class="mini" style="text-align:center;padding-top:12px">—</div>':'')
+      +'</div>';
+  }
+  h+='</div><p class="mini" style="margin-top:8px">Click pe un task → editare (poți muta scadența pentru a echilibra săptămâna). Verde = finalizat.</p></div>';
+  return h;
+}
+function viewCalendar(){
+  if(CALMODE==='sapt')return viewWeek();
+  calInit();
+  const first=new Date(CAL.y,CAL.m,1);
+  const monthName=first.toLocaleDateString('ro-RO',{month:'long',year:'numeric'});
+  const start=(first.getDay()+6)%7; // luni = prima coloană
+  const dim=new Date(CAL.y,CAL.m+1,0).getDate();
+  const t=today();
+  const byDate={};
+  S.tasks.filter(x=>x.status==='active').forEach(x=>{(byDate[x.deadline]=byDate[x.deadline]||[]).push(x);});
+  const doneBy={};
+  Object.keys(S.dayLog).forEach(d=>{(S.dayLog[d].completed||[]).forEach(c=>{(doneBy[d]=doneBy[d]||[]).push(c);});});
+  /* proiecția ocurențelor viitoare ale taskurilor recurente în luna afișată */
+  const mFrom=CAL.y+'-'+String(CAL.m+1).padStart(2,'0')+'-01';
+  const mTo=CAL.y+'-'+String(CAL.m+1).padStart(2,'0')+'-'+String(new Date(CAL.y,CAL.m+1,0).getDate()).padStart(2,'0');
+  const ghostBy={};
+  S.tasks.filter(x=>x.status==='active'&&x.recur).forEach(x=>{
+    occurrencesIn(x,mFrom,mTo).forEach(d=>{(ghostBy[d]=ghostBy[d]||[]).push(x);});
+  });
+  let h='<div class="card"><div class="row" style="justify-content:space-between;margin-bottom:10px">'
+    +'<button class="ghost" onclick="calShift(-1)">← luna prec.</button>'
+    +'<h2 style="text-transform:capitalize">'+esc(monthName)+'</h2>'
+    +'<span><button class="ghost" onclick="calToday()">Azi</button> <button class="ghost" onclick="calShift(1)">luna urm. →</button> <button class="ghost" onclick="setCalMode(\'sapt\')">📆 Săptămâna</button></span></div>';
+  h+='<div class="cal-grid">'+['Lu','Ma','Mi','Jo','Vi','Sâ','Du'].map(d=>'<div class="cal-h">'+d+'</div>').join('');
+  for(let i=0;i<start;i++)h+='<div class="cal-c off"></div>';
+  for(let d=1;d<=dim;d++){
+    const iso=CAL.y+'-'+String(CAL.m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+    const wd=new Date(CAL.y,CAL.m,d).getDay();
+    const ts=(byDate[iso]||[]),ds=(doneBy[iso]||[]);
+    const chips=ts.map(x=>({t:x.title,c:(x.type==='urgent'||escalated(x))?'c-red':x.type==='waiting'?'c-gray':x.type==='normal'?'c-amber':'c-blue',pre:'',id:x.id}))
+      .concat(ds.map(x=>({t:x.title,c:'c-green',pre:'✓ '})))
+      .concat((ghostBy[iso]||[]).map(x=>({t:x.title,c:'c-blue ghost',pre:'🔁 '})));
+    h+='<div class="cal-c'+(iso===t?' today':'')+(iso===CAL_SEL?' sel':'')+((wd===0||wd===6)?' wknd':'')+'" onclick="setCalDay(\''+iso+'\')" ondragover="event.preventDefault()" ondrop="dropTask(event,\''+iso+'\')">'
+      +'<div class="cal-d">'+d+(chips.length?' · '+chips.length:'')+'</div>'
+      +chips.slice(0,3).map(x=>'<div class="cal-chip '+x.c+'"'+((x.id)?' draggable="true" ondragstart="dragTask(event,\''+x.id+'\')" style="cursor:grab"':'')+' title="'+esc(x.pre+x.t)+'">'+x.pre+esc(x.t)+'</div>').join('')
+      +(chips.length>3?'<div class="mini">+'+(chips.length-3)+' încă</div>':'')
+      +'</div>';
+  }
+  h+='</div><p class="mini" style="margin-top:8px"><span class="cal-chip c-red" style="display:inline">Prioritar</span> <span class="cal-chip c-amber" style="display:inline">Normal</span> <span class="cal-chip c-blue" style="display:inline">De îmbunătățit</span> <span class="cal-chip c-gray" style="display:inline">În așteptare</span> <span class="cal-chip c-green" style="display:inline">✓ Finalizat</span> <span class="cal-chip c-blue ghost" style="display:inline">🔁 Repetare viitoare</span> — termene, istoric și proiecția recurentelor.</p></div>';
+  const sel=(byDate[CAL_SEL]||[]).sort((a,b)=>a.type==='urgent'?-1:1);
+  const selDone=doneBy[CAL_SEL]||[];
+  const selGhost=ghostBy[CAL_SEL]||[];
+  h+='<div class="card"><div class="sec-title"><h2>📅 '+fmt(CAL_SEL)+'</h2><span class="badge b-gray">'+(sel.length+selDone.length)+'</span></div>'
+    +(sel.length?sel.map(x=>taskRow(x)).join(''):'')
+    +(selDone.length?'<div style="margin-top:8px"><span class="badge b-green">Finalizate în această zi: '+selDone.length+'</span>'
+      +selDone.map(c=>'<div class="day-item" style="color:var(--green)">✓ '+esc(c.title)+' <span class="mini">· '+esc(proj(c.projectId).name)+'</span></div>').join('')+'</div>':'')
+    +(selGhost.length?'<div style="margin-top:8px"><span class="badge b-gray">🔁 Repetări programate: '+selGhost.length+'</span>'
+      +selGhost.map(x=>'<div class="day-item" style="opacity:.7">🔁 '+esc(x.title)+' <span class="mini">· '+esc(proj(x.projectId).name)+' · '+RECUR_LABEL[x.recur]+'</span></div>').join('')+'</div>':'')
+    +((!sel.length&&!selDone.length&&!selGhost.length)?'<div class="empty">Nimic în această zi.</div>':'')
+    +((CAL_SEL<=t)?'<div class="row" style="margin-top:10px"><input class="grow" id="rc-title" placeholder="Am mai făcut în această zi… (Enter)" onkeydown="if(event.key===\'Enter\')addRetro()">'
+      +'<select id="rc-proj">'+projOpen().map(p=>'<option value="'+p.id+'">'+esc(p.name)+'</option>').join('')+'</select>'
+      +'<button class="ghost" onclick="addRetro()">✓ Adaugă ca finalizat</button></div>':'')
+    +'</div>';
+  return h;
+}
+
+function addRetro(){
+  const el=document.getElementById('rc-title');const txt=el.value.trim();if(!txt)return;
+  if(CAL_SEL>today())return;
+  const pid=document.getElementById('rc-proj').value;
+  withProjOwner(pid,(realPid)=>{dl(CAL_SEL).completed.push({id:'r'+Date.now(),title:txt,projectId:realPid,type:'normal',retro:true});});
+  save();render();
+}
+/* în Total, proiectul ales (id compus) spune cărui utilizator îi aparține acțiunea */
+function withProjOwner(pid,fn){const o=ownerOf(pid);if(!o)return fn(pid);const real=S;S=o.pr.data;try{return fn(o.rid);}finally{S=real;}}
+
+/* ---------- mindmap: pune-ți gândurile în ordine ---------- */
+let MM_SEL=null,MM_NODE=null,MM_DRAG=null,MM_ZOOM=1,MM_BOUND=false;
+const MM_COLORS=['#2563eb','#059669','#d97706','#7c3aed','#dc2626','#0891b2','#6b7280'];
+function mmMaps(){if(!S.maps)S.maps=[];return S.maps;}
+function mmCur(){const m=mmMaps();let c=m.find(x=>x.id===(MM_SEL||S.mapSel));if(!c&&m.length)c=m[0];if(c){MM_SEL=c.id;S.mapSel=c.id;}return c||null;}
+function mmNew(name,rootText){
+  const id='m'+Date.now();const map={id,name:name||'Hartă nouă',createdAt:today(),nodes:[{id:'n1',t:rootText||name||'Ideea centrală',x:60,y:300,p:null,c:MM_COLORS[0]}],seq:1};
+  mmMaps().push(map);MM_SEL=id;S.mapSel=id;MM_NODE='n1';return map;
+}
+function mmNid(map){map.seq=(map.seq||map.nodes.length)+1;return 'n'+map.seq;}
+function mmChildren(map,pid){return map.nodes.filter(n=>n.p===pid);}
+const MM_GAP=50,MM_Y=56; /* distanța orizontală dintre nod și ramurile lui; pasul pe verticală */
+function mmW(n){const el=document.querySelector('.mm-node[data-id="'+n.id+'"]');if(el&&el.offsetWidth)return el.offsetWidth;
+  const L=String(n.t||'…').split('\n').reduce((m,l)=>Math.max(m,l.length),0);return Math.min(240,Math.max(90,Math.round(L*7.2+26)));}
+function mmAdd(map,pid,text,extra){
+  const par=map.nodes.find(n=>n.id===pid);const sibs=mmChildren(map,pid);
+  const y=par?(sibs.length?Math.max(...sibs.map(s=>s.y))+MM_Y:par.y):60;
+  const n=Object.assign({id:mmNid(map),t:text||'',p:pid,x:par?par.x+mmW(par)+MM_GAP:60,y:y,c:par?par.c:MM_COLORS[0]},extra||{});
+  map.nodes.push(n);return n;
+}
+function mmDelete(map,id){
+  const kill=new Set([id]);let grew=true;
+  while(grew){grew=false;map.nodes.forEach(n=>{if(n.p&&kill.has(n.p)&&!kill.has(n.id)){kill.add(n.id);grew=true;}});}
+  map.nodes=map.nodes.filter(n=>!kill.has(n.id));
+}
+/* așază subarborele lui rootNode: fiecare ramură pornește la MM_GAP de marginea părintelui, frații în ordinea din listă */
+function mmPlace(map,rootNode,x0,y0){
+  const kids=id=>mmChildren(map,id);let y=y0;
+  (function place(n,x){const k=n.col?[]:kids(n.id);n.x=x;const xk=x+mmW(n)+MM_GAP;
+    if(!k.length){n.y=y;y+=MM_Y;return;}
+    const a=y;k.forEach(c=>place(c,xk));n.y=Math.round((a+(y-MM_Y))/2);})(rootNode,x0);
+}
+/* face loc unui nod nou: dacă se suprapune cu altul, împinge în jos tot ce e sub el (în afară de strămoșii lui) */
+function mmMakeRoom(map,n){
+  const anc=new Set();let q=n;while(q&&q.p){anc.add(q.p);q=map.nodes.find(x=>x.id===q.p);}
+  const wn=mmW(n),hid=mmHidden(map);
+  const hit=map.nodes.some(o=>o!==n&&!hid.has(o.id)&&!anc.has(o.id)&&Math.abs(o.y-n.y)<MM_Y-10&&o.x<n.x+wn&&o.x+mmW(o)>n.x);
+  if(!hit)return;
+  map.nodes.forEach(o=>{if(o!==n&&!anc.has(o.id)&&o.y>n.y-(MM_Y-10))o.y+=MM_Y;});
+}
+/* noduri ascunse = urmașii unei ramuri strânse */
+function mmHidden(map){const h=new Set();let g=true;while(g){g=false;map.nodes.forEach(n=>{if(n.p&&!h.has(n.id)){const par=map.nodes.find(x=>x.id===n.p);if(par&&(par.col||h.has(par.id))){h.add(n.id);g=true;}}});}return h;}
+function mmDesc(map,id){let c=0;mmChildren(map,id).forEach(k=>{c+=1+mmDesc(map,k.id);});return c;}
+/* strânge / desface o ramură; harta se reașază ca să nu rămână goluri sau suprapuneri */
+function mmToggleCol(id){const m=mmCur();if(!m)return;const n=m.nodes.find(x=>x.id===(id||MM_NODE));if(!n||!mmChildren(m,n.id).length)return;
+  n.col=!n.col;if(!n.col)delete n.col;MM_NODE=n.id;mmLayout(m);save();render();}
+/* stare: fără → ❓ deschis → ✓ rezolvat → fără */
+function mmCycleSt(){const m=mmCur();if(!m||!MM_NODE)return;const n=m.nodes.find(x=>x.id===MM_NODE);if(!n)return;
+  n.st=!n.st?'q':n.st==='q'?'ok':undefined;if(!n.st)delete n.st;save();render();}
+/* harta ca listă indentată, gata de lipit în email / Word */
+function mmOutline(m){const root=m.nodes.find(n=>!n.p);if(!root)return '';const out=[];
+  (function w(n,d){const mk=n.st==='ok'?' ✓':n.st==='q'?' ❓':'';
+    const lines=String(n.t||'').split('\n');out.push((d?'  '.repeat(d-1)+'- ':'')+lines[0]+mk);
+    lines.slice(1).forEach(l=>out.push('  '.repeat(d)+l));
+    mmChildren(m,n.id).forEach(c=>w(c,d+1));})(root,0);
+  return out.join('\n');}
+function mmCopyList(){const m=mmCur();if(!m)return;const txt=mmOutline(m);
+  const fallback=()=>{document.getElementById('modal-root').innerHTML='<div class="modal-bg" onclick="if(event.target===this)closeEdit()"><div class="modal"><h2>📋 Harta ca listă</h2><div class="sub">Selectează tot (Ctrl+A) și copiază (Ctrl+C).</div><textarea rows="14" id="mm-out">'+esc(txt)+'</textarea><div class="row" style="justify-content:flex-end;margin-top:10px"><button class="primary" onclick="closeEdit()">Gata</button></div></div></div>';setTimeout(()=>{const e=document.getElementById('mm-out');if(e){e.focus();e.select();}},30);};
+  try{navigator.clipboard.writeText(txt).then(()=>{const e=document.getElementById('mm-copied');if(e){e.textContent='Copiat ✓';setTimeout(()=>{e.textContent='';},2000);}},fallback);}catch(e){fallback();}}
+function mmLayout(map){const root=map.nodes.find(n=>!n.p);if(root)mmPlace(map,root,40,40);}
+/* rearanjează doar ramura unui nod, fără să-l miște pe el */
+function mmLayoutSub(map,id){
+  const r=map.nodes.find(n=>n.id===id);if(!r)return;const ox=r.x,oy=r.y;
+  mmPlace(map,r,ox,0);const dy=oy-r.y;
+  const sub=new Set([id]);let g=true;while(g){g=false;map.nodes.forEach(n=>{if(n.p&&sub.has(n.p)&&!sub.has(n.id)){sub.add(n.id);g=true;}});}
+  map.nodes.forEach(n=>{if(sub.has(n.id))n.y=Math.max(0,n.y+dy);});
+}
+/* ordinea fraților = ordinea lor pe verticală (după o tragere cu mouse-ul) */
+function mmSyncOrder(map,pid){const sibs=mmChildren(map,pid).sort((a,b)=>a.y-b.y);map.nodes=map.nodes.filter(n=>n.p!==pid||!pid).concat(pid?sibs:[]);}
+/* mută nodul selectat sus / jos între frați (Alt+↑ / Alt+↓) */
+function mmMoveSib(dir){
+  const m=mmCur();if(!m||!MM_NODE)return;const cur=m.nodes.find(n=>n.id===MM_NODE);if(!cur||!cur.p)return;
+  const sibs=mmChildren(m,cur.p);const i=sibs.indexOf(cur),j=i+dir;if(j<0||j>=sibs.length)return;
+  const ia=m.nodes.indexOf(cur),ib=m.nodes.indexOf(sibs[j]);m.nodes[ia]=sibs[j];m.nodes[ib]=cur;
+  mmLayoutSub(m,cur.p);save();render();
+}
+function mmSeedProject(pid){
+  const p=S.projects.find(x=>x.id===pid);if(!p)return;
+  const map=mmNew(p.name,p.name);map.nodes[0].c=p.color;
+  S.tasks.filter(t=>t.projectId===pid&&t.status==='active').sort((a,b)=>a.deadline<b.deadline?-1:1).forEach(t=>{
+    const n=mmAdd(map,'n1',t.title,{task:t.id});
+    (t.checklist||[]).forEach(c=>mmAdd(map,n.id,(c.done?'✓ ':'')+c.txt));
+  });
+  mmLayout(map);save();render();
+}
+function mmSeedIdeas(){
+  const map=mmNew('Idei — '+fmt(today()),'💡 Ideile mele');
+  S.ideas.filter(i=>!i.promoted).forEach(i=>{const n=mmAdd(map,'n1',ideaTitle(i),{idea:i.id});
+    ideaBody(i).split('\n').map(l=>l.replace(/^[\s•*\-]+/,'').trim()).filter(Boolean).forEach(l=>mmAdd(map,n.id,l));});
+  mmLayout(map);save();render();
+}
+function mmSeedToday(){
+  const map=mmNew('Ziua '+fmt(today()),'🎯 '+fmt(today()));
+  azToday().forEach(t=>{const n=mmAdd(map,'n1',t.title,{task:t.id});(t.checklist||[]).forEach(c=>mmAdd(map,n.id,(c.done?'✓ ':'')+c.txt));});
+  mmLayout(map);save();render();
+}
+function mmSeedAsk(){
+  document.getElementById('modal-root').innerHTML='<div class="modal-bg" onclick="if(event.target===this)closeEdit()"><div class="modal"><h2>🧠 Hartă din proiect</h2>'
+    +'<div class="sub">Proiectul devine centrul, taskurile deschise ramuri, subtaskurile frunze.</div>'
+    +'<select id="mm-sp" style="width:100%;margin:8px 0 14px">'+projOpen().map(p=>'<option value="'+p.id+'">'+esc(p.name)+'</option>').join('')+'</select>'
+    +'<div class="row" style="justify-content:flex-end"><button class="ghost" onclick="closeEdit()">Renunță</button><button class="primary" onclick="const v=document.getElementById(\'mm-sp\').value;document.getElementById(\'modal-root\').innerHTML=\'\';mmSeedProject(v)">Creează</button></div></div></div>';
+}
+function mmNewFrom(v){if(v==='blank')mmNewBlank();else if(v==='proj')mmSeedAsk();else if(v==='idei')mmSeedIdeas();else if(v==='azi')mmSeedToday();}
+function mmNewBlank(){const n=prompt('Numele hărții (sau ideea centrală):','Gânduri '+fmt(today()));if(n===null)return;mmNew(n.trim()||'Hartă nouă');save();render();}
+function mmSelectMap(id){MM_SEL=id;S.mapSel=id;MM_NODE=null;save();render();}
+function mmRename(){const m=mmCur();if(!m)return;const n=prompt('Nume nou:',m.name);if(n&&n.trim()){m.name=n.trim();save();render();}}
+function mmDeleteMap(){const m=mmCur();if(!m)return;if(!confirm('Ștergi harta „'+m.name+'”? Taskurile create din ea rămân.'))return;S.maps=mmMaps().filter(x=>x.id!==m.id);MM_SEL=null;S.mapSel=null;MM_NODE=null;save();render();}
+function mmArrange(){const m=mmCur();if(!m)return;mmLayout(m);save();render();}
+function mmZoom(d){MM_ZOOM=Math.max(.4,Math.min(2,Math.round((MM_ZOOM+d)*10)/10));const c=document.getElementById('mm-canvas');if(c)c.style.transform='scale('+MM_ZOOM+')';const z=document.getElementById('mm-zoom');if(z)z.textContent=Math.round(MM_ZOOM*100)+'%';}
+function mmSelect(id){MM_NODE=id;document.querySelectorAll('.mm-node').forEach(e=>e.classList.toggle('sel',e.getAttribute('data-id')===id));const tb=document.getElementById('mm-tools');if(tb)tb.style.visibility=id?'visible':'hidden';mmDrawArrows();}
+function mmAddChild(){const m=mmCur();if(!m||!MM_NODE)return;const par=m.nodes.find(x=>x.id===MM_NODE);if(par&&par.col)delete par.col;const n=mmAdd(m,MM_NODE,'');save();render();setTimeout(()=>{mmSelect(n.id);mmEditNode(n.id);},0);}
+/* nod nou alături: dir=1 dedesubt, dir=-1 deasupra; restul hărții se mută singur */
+function mmAddSibling(dir){dir=dir===-1?-1:1;const m=mmCur();if(!m||!MM_NODE)return;const cur=m.nodes.find(n=>n.id===MM_NODE);if(!cur||!cur.p){mmAddChild();return;}
+  const n=mmAdd(m,cur.p,'');n.c=cur.c;
+  m.nodes.splice(m.nodes.indexOf(n),1);m.nodes.splice(m.nodes.indexOf(cur)+(dir===1?1:0),0,n);
+  save();render();setTimeout(()=>{mmSelect(n.id);mmEditNode(n.id);},0);}
+function mmDelNode(){const m=mmCur();if(!m||!MM_NODE)return;const n=m.nodes.find(x=>x.id===MM_NODE);if(!n)return;
+  if(!n.p){alert('Nodul central nu se șterge — șterge harta din meniu dacă nu-ți mai trebuie.');return;}
+  const k=mmChildren(m,n.id).length;if(k&&!confirm('Ștergi „'+n.t+'” și cele '+k+' ramuri de sub el?'))return;
+  mmDelete(m,n.id);MM_NODE=n.p;save();render();}
+function mmEditNode(id){
+  const m=mmCur();if(!m)return;const n=m.nodes.find(x=>x.id===id);if(!n)return;MM_NODE=id;
+  const t=n.task?S.tasks.find(x=>x.id===n.task):null;
+  document.getElementById('modal-root').innerHTML='<div class="modal-bg" onclick="if(event.target===this)mmCloseEdit()"><div class="modal">'
+    +'<h2>'+(n.p?'Ramură':'Ideea centrală')+'</h2>'
+    +'<textarea id="mm-txt" rows="3" placeholder="Scrie gândul… (Enter = salvează, Shift+Enter = rând nou)" style="margin:10px 0 8px" onkeydown="if(event.key===\'Enter\'&&!event.shiftKey){event.preventDefault();mmSaveNode(\''+id+'\');}">'+esc(n.t)+'</textarea>'
+    +'<div class="row" style="margin-bottom:12px"><span class="mini">Culoare</span>'+MM_COLORS.map(c=>'<span onclick="document.getElementById(\'mm-col\').value=\''+c+'\';this.parentNode.querySelectorAll(\'span[data-c]\').forEach(e=>e.style.outline=\'\');this.style.outline=\'2px solid #111\'" data-c="'+c+'" style="display:inline-block;width:18px;height:18px;border-radius:50%;background:'+c+';cursor:pointer;'+(c===n.c?'outline:2px solid #111':'')+'"></span>').join('')+'<input type="hidden" id="mm-col" value="'+n.c+'"></div>'
+    +(t?'<div class="hint">🔗 Legat de taskul „'+esc(t.title)+'” ('+(t.status==='active'?'deschis':'închis')+') <button class="ghost" style="padding:3px 8px" onclick="document.getElementById(\'modal-root\').innerHTML=\'\';editTask(\''+t.id+'\')">deschide</button></div>'
+      :(n.p?'<details style="margin-bottom:10px"><summary class="mini">→ Transformă în task / idee / proiect</summary><div class="row" style="margin-top:8px">'
+        +'<select id="mm-tp">'+projOpen().map(p=>'<option value="'+p.id+'">'+esc(p.name)+'</option>').join('')+'</select>'
+        +'<select id="mm-tt"><option value="normal">Normal</option><option value="urgent">Prioritar</option><option value="imbunatatit">De îmbunătățit</option><option value="waiting">În așteptare</option></select>'
+        +'<button class="ghost" onclick="mmToTask(\''+id+'\')">→ Task (ramurile devin subtaskuri)</button></div>'
+        +'<div class="row" style="margin-top:6px"><button class="ghost" onclick="mmToIdea(\''+id+'\')">→ Idee (ramurile devin buletele)</button><button class="ghost" onclick="mmToProject(\''+id+'\')">→ Proiect nou</button></div></details>':''))
+    +'<div class="row" style="justify-content:space-between"><span>'+(n.p?'<button class="ghost" onclick="mmDelNode();mmCloseEdit()">🗑 Șterge</button>':'')+'</span>'
+    +'<span><button class="ghost" onclick="mmCloseEdit()">Renunță</button> <button class="primary" onclick="mmSaveNode(\''+id+'\')">Salvează</button></span></div></div></div>';
+  setTimeout(()=>{const e=document.getElementById('mm-txt');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length);}},30);
+}
+function mmCloseEdit(){document.getElementById('modal-root').innerHTML='';const m=mmCur();if(m){m.nodes=m.nodes.filter(n=>!n.p||n.t.trim()||mmChildren(m,n.id).length);}render();}
+function mmSaveNode(id){const m=mmCur();if(!m)return;const n=m.nodes.find(x=>x.id===id);if(!n)return;
+  n.t=document.getElementById('mm-txt').value.trim();n.c=document.getElementById('mm-col').value||n.c;
+  if(!n.p&&n.t)m.name=m.name||n.t;save();mmCloseEdit();}
+function mmToTask(id){const m=mmCur();const n=m.nodes.find(x=>x.id===id);if(!n)return;const txt=(document.getElementById('mm-txt').value||n.t).trim();if(!txt){alert('Scrie întâi textul.');return;}
+  const tk=addTask(txt,document.getElementById('mm-tp').value,document.getElementById('mm-tt').value,null,null,null,false);
+  const kids=mmChildren(m,n.id).map(c=>c.t.trim()).filter(Boolean);if(kids.length)tk.checklist=kids.map(x=>({txt:x,done:false}));
+  n.t=txt;n.task=tk.id;save();mmCloseEdit();}
+function mmToIdea(id){const m=mmCur();const n=m.nodes.find(x=>x.id===id);if(!n)return;const txt=(document.getElementById('mm-txt').value||n.t).trim();if(!txt){alert('Scrie întâi textul.');return;}
+  const kids=mmChildren(m,n.id).map(c=>c.t.trim()).filter(Boolean);
+  const idea={id:'i'+Date.now(),text:txt+(kids.length?'\n'+kids.map(k=>'- '+k).join('\n'):''),createdAt:today()};S.ideas.push(idea);n.t=txt;n.idea=idea.id;save();mmCloseEdit();alert('💡 Salvată în Idei.');}
+function mmToProject(id){const m=mmCur();const n=m.nodes.find(x=>x.id===id);if(!n)return;const txt=(document.getElementById('mm-txt').value||n.t).trim();if(!txt){alert('Scrie întâi textul.');return;}
+  if(S.projects.some(p=>p.name.toLowerCase()===txt.toLowerCase())){alert('Există deja un proiect cu acest nume.');return;}
+  S.projects.push({id:'p'+Date.now(),name:txt,color:n.c||COLORS[S.projects.length%COLORS.length],status:'activ',obj:''});n.t=txt;save();mmCloseEdit();alert('📁 Proiect creat: '+txt);}
+function mmDown(ev,id){if(ev.button!==0)return;ev.preventDefault();const m=mmCur();const n=m&&m.nodes.find(x=>x.id===id);if(!n)return;
+  /* se mută nodul împreună cu toată ramura lui */
+  const sub=new Set([id]);let g=true;while(g){g=false;m.nodes.forEach(x=>{if(x.p&&sub.has(x.p)&&!sub.has(x.id)){sub.add(x.id);g=true;}});}
+  MM_DRAG={id,sx:ev.clientX,sy:ev.clientY,moved:false,orig:m.nodes.filter(x=>sub.has(x.id)).map(x=>({n:x,x:x.x,y:x.y}))};mmSelect(id);}
+function mmBind(){
+  if(MM_BOUND)return;MM_BOUND=true;
+  document.addEventListener('mousemove',ev=>{if(!MM_DRAG)return;const m=mmCur();const n=m&&m.nodes.find(x=>x.id===MM_DRAG.id);if(!n)return;
+    const dx=(ev.clientX-MM_DRAG.sx)/MM_ZOOM,dy=(ev.clientY-MM_DRAG.sy)/MM_ZOOM;if(Math.abs(dx)+Math.abs(dy)>3)MM_DRAG.moved=true;
+    const mx=Math.min(...MM_DRAG.orig.map(o=>o.x)),my=Math.min(...MM_DRAG.orig.map(o=>o.y));
+    const ddx=Math.max(-mx,Math.round(dx)),ddy=Math.max(-my,Math.round(dy)); /* nimic nu iese din hartă */
+    const ar=document.getElementById('mm-arrows');if(ar)ar.innerHTML='';
+    MM_DRAG.orig.forEach(o=>{o.n.x=o.x+ddx;o.n.y=o.y+ddy;const el=document.querySelector('.mm-node[data-id="'+o.n.id+'"]');if(el){el.style.left=o.n.x+'px';el.style.top=o.n.y+'px';}});
+    mmDrawEdges();});
+  document.addEventListener('mouseup',()=>{if(!MM_DRAG)return;const moved=MM_DRAG.moved,id=MM_DRAG.id;MM_DRAG=null;
+    if(moved){const m=mmCur();const n=m&&m.nodes.find(x=>x.id===id);if(n&&n.p)mmSyncOrder(m,n.p);save();render();}});
+  document.addEventListener('keydown',ev=>{
+    if(TAB!=='mindmap'||VIEWALL)return;const tg=(ev.target&&ev.target.tagName||'').toLowerCase();
+    if(tg==='input'||tg==='textarea'||tg==='select'||document.getElementById('modal-root').innerHTML)return;
+    if(!MM_NODE)return;
+    if(ev.altKey&&(ev.key==='ArrowUp'||ev.key==='ArrowDown')){ev.preventDefault();mmMoveSib(ev.key==='ArrowUp'?-1:1);return;}
+    if(ev.key==='r'||ev.key==='R'){ev.preventDefault();mmCycleSt();return;}
+    if(ev.key==='.'){ev.preventDefault();mmToggleCol();return;}
+    if(ev.key==='Tab'){ev.preventDefault();mmAddChild();}
+    else if(ev.key==='Enter'){ev.preventDefault();mmAddSibling(ev.shiftKey?-1:1);}
+    else if(ev.key==='Delete'||ev.key==='Backspace'){ev.preventDefault();mmDelNode();}
+    else if(ev.key==='F2'||ev.key===' '){ev.preventDefault();mmEditNode(MM_NODE);}
+    else if(ev.key==='Escape'){mmSelect(null);}
+  });
+}
+function mmDrawEdges(){
+  const m=mmCur();const svg=document.getElementById('mm-svg');if(!m||!svg)return;let d='';
+  m.nodes.forEach(n=>{if(!n.p)return;const a=document.querySelector('.mm-node[data-id="'+n.p+'"]'),b=document.querySelector('.mm-node[data-id="'+n.id+'"]');if(!a||!b)return;
+    const x1=a.offsetLeft+a.offsetWidth,y1=a.offsetTop+a.offsetHeight/2,x2=b.offsetLeft,y2=b.offsetTop+b.offsetHeight/2,mx=(x1+x2)/2;
+    d+='<path d="M'+x1+' '+y1+' C'+mx+' '+y1+','+mx+' '+y2+','+x2+' '+y2+'" stroke="'+(n.c||'#94a3b8')+'" stroke-width="2" fill="none" opacity=".7"/>';});
+  svg.innerHTML=d;
+}
+/* harta se așază singură după mărimea reală a fiecărui nod: fără suprapuneri, ramurile se împing una pe alta */
+function mmAutoLayout(){
+  const m=mmCur();if(!m)return;const el={},W={},H={};
+  m.nodes.forEach(n=>{const e=document.querySelector('.mm-node[data-id="'+n.id+'"]');if(e){el[n.id]=e;W[n.id]=e.offsetWidth;H[n.id]=e.offsetHeight;}});
+  const root=m.nodes.find(n=>!n.p);if(!root||!el[root.id])return;
+  const VG=22,HG=46,memo={};
+  const kids=n=>n.col?[]:mmChildren(m,n.id).filter(c=>el[c.id]);
+  const sum=k=>k.length?k.reduce((a,c)=>a+sh(c),0)+VG*(k.length-1):0;
+  const sh=n=>memo[n.id]!=null?memo[n.id]:(memo[n.id]=Math.max(H[n.id],sum(kids(n))));
+  let mx=0,my=0;
+  (function place(n,x,top){const b=sh(n),k=kids(n);n.x=x;n.y=Math.round(top+(b-H[n.id])/2);
+    let t=top+(b-sum(k))/2;k.forEach(c=>{place(c,x+W[n.id]+HG,t);t+=sh(c)+VG;});
+    mx=Math.max(mx,x+W[n.id]);my=Math.max(my,n.y+H[n.id]);})(root,30,30);
+  Object.keys(el).forEach(id=>{const n=m.nodes.find(x=>x.id===id);el[id].style.left=n.x+'px';el[id].style.top=n.y+'px';});
+  const c=document.getElementById('mm-canvas'),sv=document.getElementById('mm-svg');
+  const cw=Math.max(900,mx+160),chh=Math.max(400,my+80);
+  if(c){c.style.width=cw+'px';c.style.height=chh+'px';}if(sv){sv.setAttribute('width',cw);sv.setAttribute('height',chh);}
+}
+/* săgețile din jurul nodului selectat: → ramură nouă, ↓ / ↑ nod alături */
+function mmDrawArrows(){
+  const box=document.getElementById('mm-arrows');if(!box)return;box.innerHTML='';
+  const m=mmCur();if(!m||!MM_NODE)return;const n=m.nodes.find(x=>x.id===MM_NODE);
+  const e=document.querySelector('.mm-node[data-id="'+MM_NODE+'"]');if(!n||!e)return;
+  const x=e.offsetLeft,y=e.offsetTop,w=e.offsetWidth,h=e.offsetHeight;
+  const b=(l,t,lab,tip,fn)=>'<button class="mm-arr" style="left:'+l+'px;top:'+t+'px" title="'+tip+'" onmousedown="event.stopPropagation()" onclick="event.stopPropagation();'+fn+'">'+lab+'</button>';
+  let h2=b(x+w+6,y+h/2-9,'→','Ramură nouă spre dreapta (Tab)','mmAddChild()');
+  if(n.p)h2+=b(x+w/2-9,y+h+2,'↓','Nod nou dedesubt (Enter)','mmAddSibling(1)')+b(x+w/2-9,y-20,'↑','Nod nou deasupra (Shift+Enter)','mmAddSibling(-1)');
+  box.innerHTML=h2;
+}
+function mmAfterRender(){mmBind();mmAutoLayout();mmDrawEdges();if(MM_NODE)mmSelect(MM_NODE);const c=document.getElementById('mm-canvas');if(c)c.style.transform='scale('+MM_ZOOM+')';}
+function viewMindmap(){
+  if(VIEWALL)return '<div class="card"><div class="empty">Hărțile sunt per utilizator — comută pe un utilizator din selector.</div></div>';
+  const maps=mmMaps();const m=mmCur();
+  const seedBtns='<button class="ghost" onclick="mmNewBlank()">＋ Hartă goală</button><button class="ghost" onclick="mmSeedAsk()">Din proiect…</button><button class="ghost" onclick="mmSeedIdeas()">Din Idei</button><button class="ghost" onclick="mmSeedToday()">Din ziua de azi</button>';
+  if(!m)return '<div class="card"><h2>🧠 Mindmap</h2><p class="mini" style="margin:6px 0 12px">Un loc în care îți așezi gândurile înainte să devină taskuri. Pornești de la o foaie goală sau de la ce ai deja — un proiect, ideile parcate, ziua de azi — și rearanjezi până se limpezește. Orice ramură devine, cu un click, task, idee sau proiect.</p>'
+    +'<div class="row">'+seedBtns+'</div><p class="mini" style="margin-top:12px">Pe hartă: <b>Tab</b> = ramură nouă sub nodul selectat · <b>Enter</b> = ramură alături · <b>dublu-click / Space</b> = editează · <b>Del</b> = șterge · <b>trage</b> cu mouse-ul ca să rearanjezi · „Aranjează" pune totul la loc.</p></div>';
+  const hid=mmHidden(m),vis=m.nodes.filter(n=>!hid.has(n.id));
+  const stT=m.nodes.filter(n=>n.st).length,stD=m.nodes.filter(n=>n.st==='ok').length;
+  const W=Math.max(1400,...vis.map(n=>n.x+320)),H=Math.max(700,...vis.map(n=>n.y+120));
+  const ib=(t,f,l)=>'<button class="icon-btn mm-ib" title="'+t+'" onclick="'+f+'">'+l+'</button>';
+  let h='<div class="card" style="padding:8px 12px"><div class="row" style="justify-content:space-between">'
+    +'<span class="row" style="gap:4px"><select onchange="mmSelectMap(this.value)">'+maps.map(x=>'<option value="'+x.id+'"'+(x.id===m.id?' selected':'')+'>🧠 '+esc(x.name)+'</option>').join('')+'</select>'
+    +ib('Redenumește harta','mmRename()','✏️')+ib('Șterge harta','mmDeleteMap()','🗑')
+    +(stT?'<span class="mm-prog">✓ <b>'+stD+'</b> / '+stT+' lămurite</span>':'')+'</span>'
+    +'<span class="row" style="gap:4px"><select onchange="mmNewFrom(this.value);this.value=\'\'" title="Hartă nouă"><option value="">＋ Hartă nouă…</option><option value="blank">Goală</option><option value="proj">Din proiect…</option><option value="idei">Din Idei</option><option value="azi">Din ziua de azi</option></select>'
+    +ib('Micșorează','mmZoom(-.1)','−')+'<span id="mm-zoom" class="mini">'+Math.round(MM_ZOOM*100)+'%</span>'+ib('Mărește','mmZoom(.1)','+')
+    +ib('Copiază harta ca listă cu buline (pentru email / Word)','mmCopyList()','📋')+'<span id="mm-copied" class="mini"></span></span></div>'
+    +'<div id="mm-tools" class="row" style="gap:2px;margin-top:4px;visibility:'+(MM_NODE?'visible':'hidden')+'"><span class="mini" style="margin-right:4px">Nod:</span>'
+    +''
+    +ib('Stare: fără → ❓ deschis → ✓ rezolvat (R)','mmCycleSt()','❓✓')+ib('Strânge / desface ramura (.)','mmToggleCol()','▸▾')
+    +ib('Mai sus (Alt+↑)','mmMoveSib(-1)','▲')+ib('Mai jos (Alt+↓)','mmMoveSib(1)','▼')
+    +ib('Editează / transformă în task, idee, proiect (dublu-click)','mmEditNode(MM_NODE)','✏️')+ib('Șterge (Del)','mmDelNode()','🗑')+'</div></div>';
+  h+='<div id="mm-wrap" onmousedown="if(event.target===this||event.target.id===\'mm-canvas\'||event.target.id===\'mm-svg\')mmSelect(null)">'
+    +'<div id="mm-canvas" style="width:'+W+'px;height:'+H+'px;transform:scale('+MM_ZOOM+')"><svg id="mm-svg" width="'+W+'" height="'+H+'"></svg><div id="mm-arrows"></div>'
+    +vis.map(n=>{const nk=mmChildren(m,n.id).length;
+      return '<div class="mm-node'+(n.p?'':' root')+(n.id===MM_NODE?' sel':'')+(n.st?' st-'+n.st:'')+'" data-id="'+n.id+'" style="left:'+n.x+'px;top:'+n.y+'px;border-color:'+(n.st==='q'?'#dc2626':n.st==='ok'?'#059669':(n.c||'#94a3b8'))+'" onmousedown="mmDown(event,\''+n.id+'\')" ondblclick="mmEditNode(\''+n.id+'\')">'
+      +(n.st==='q'?'❓ ':n.st==='ok'?'✓ ':'')+esc(n.t||'…')+(n.task?' <span class="mini" title="Legat de un task">🔗</span>':'')+(n.idea?' <span class="mini">💡</span>':'')
+      +(nk?'<span class="mm-tg'+(n.col?' on':'')+'" title="'+(n.col?'Desface ramura':'Strânge ramura')+'" onmousedown="event.stopPropagation()" ondblclick="event.stopPropagation()" onclick="mmToggleCol(\''+n.id+'\')">'+(n.col?'▸ '+mmDesc(m,n.id):'▾')+'</span>':'')+'</div>';}).join('')
+    +'</div></div>'
+    +'<p class="mini" style="margin-top:6px">Săgețile de lângă nodul selectat: → ramură nouă · ↓ / ↑ nod alături (Tab / Enter / Shift+Enter) · Alt+↑↓ mută · R stare · . strânge · dublu-click editează · Del șterge · trage un nod mai sus sau mai jos între frații lui.</p>';
+  return h;
+}
+
+/* ---------- caracatita contabila ---------- */
+/* ---------- CARACATIȚA: ce verific când țin o contabilitate (conținut verificat la 13.11.2026) ---------- */
+const OCTO_DATA_DATE="13.11.2026";
+const OCTO=[
+{id:"sto",ico:"📦",name:"Stocuri",sub:"vechime, casări, lipsuri, preț",color:"#2563eb",items:[
+ {id:"sto1",v:0,t:"Dacă am stocuri vechi sau fără mișcare",s:"Analizez vechimea și înregistrez ajustare pentru depreciere; fiscal e nedeductibilă până la ieșirea din gestiune.",
+  b:["Scot raportul de vechime a stocurilor (fără mișcare 6 / 12 / 24 luni).","Compar costul cu valoarea realizabilă netă (prețul la care chiar pot vinde minus costurile vânzării).","Dacă valoarea realizabilă netă este sub cost: ajustare pentru depreciere (6814 = 39x), revizuită la fiecare inventar.","Politica de procente pe tranșe de vechime trebuie scrisă în manualul de politici contabile și aplicată la fel de la an la an."],
+  r:[{c:"Înregistrez ajustarea",a:"Cheltuială nedeductibilă la impozitul pe profit (ajustările de stocuri nu sunt în lista deductibilă din art. 26).",k:"warn"},{c:"Vând sau casez marfa ajustată",a:"Reiau ajustarea pe venit neimpozabil; costul mărfii devine cheltuială după regulile vânzării / casării.",k:"ok"}],
+  d:["Raport de vechime","Notă de calcul a ajustării","Decizia / politica internă de depreciere"],
+  tm:"OMFP 1802/2014 (evaluarea la inventar, ajustări pentru depreciere); Cod fiscal art. 25 alin. (3) lit. g) și art. 26."},
+ {id:"sto2",v:1,t:"Dacă vând sub prețul de achiziție",s:"Vânzarea în pierdere e interzisă comercial, cu excepții limitative; fiscal trebuie justificare economică.",
+  b:["Verific dacă vânzarea se încadrează într-o excepție: lichidare, soldare, produse perisabile aproape de expirare, produse nevândute de 3 luni, alinierea la prețul concurenței, magazine de fabrică.","Păstrez justificarea: de ce am vândut sub cost (analiză de stoc, ofertă concurență, decizie de preț).","TVA: baza este prețul efectiv încasat; nu ajustez TVA dedusă la achiziție.","Dacă cumpărătorul e afiliat: prețul trebuie să fie de piață (prețuri de transfer)."],
+  r:[{c:"Mă încadrez într-o excepție și am documentele",a:"Costul mărfii rămâne deductibil.",k:"ok"},{c:"Vând în pierdere fără excepție",a:"Risc de amendă contravențională și de contestare a cheltuielii la control.",k:"bad"}],
+  d:["Decizie de preț / campanie","Analiză de vechime sau ofertă a concurenței","Notificarea de lichidare / soldare, dacă e cazul"],
+  tm:"OG 99/2000 art. 16–17 (vânzarea în pierdere și excepțiile); Cod fiscal art. 11 și art. 25 alin. (1).",at:"Sancțiunile și lista exactă a excepțiilor sunt luate din forma republicată a OG 99/2000 — confirmă pe textul la zi înainte de o campanie mare."},
+ {id:"sto3",v:2,t:"Dacă am casări (marfă degradată, expirată, distrusă)",s:"Regula: nedeductibil + TVA. Devine deductibil și fără ajustare de TVA doar dacă dovedesc distrugerea sau expirarea.",
+  r:[{c:"Bunuri degradate calitativ și fac dovada distrugerii",a:"Cheltuială deductibilă. TVA dedusă nu se ajustează.",k:"ok"},{c:"Termen de valabilitate / expirare depășit, potrivit legii",a:"Cheltuială deductibilă. TVA dedusă nu se ajustează dacă dovedesc distrugerea.",k:"ok"},{c:"Calamitate naturală sau forță majoră",a:"Deductibil, în condițiile din norme (documente de constatare de la autorități).",k:"ok"},{c:"Bunuri asigurate",a:"Deductibil; despăgubirea este venit impozabil.",k:"ok"},{c:"Degradate, dar NU pot dovedi distrugerea",a:"Cheltuială nedeductibilă + ajustare TVA (și TVA-ul ajustat e nedeductibil).",k:"bad"},{c:"Degradate din vina cuiva (imputabile)",a:"Imput persoanei vinovate; vezi „lipsuri la inventar”.",k:"warn"}],
+  d:["Proces-verbal al comisiei de casare, aprobat de conducere","Lista bunurilor (cod, cantitate, valoare, motiv)","Proces-verbal de distrugere sau documente de predare la colector / incinerator autorizat","Factura pentru deșeurile valorificate, dacă rezultă"],
+  tm:"Cod fiscal art. 25 alin. (4) lit. c) pct. 1–7; art. 304 alin. (2) lit. a) (nu se ajustează TVA pentru bunuri distruse, pierdute sau furate, demonstrate corespunzător).",at:"Fără proces-verbal de distrugere, casarea este tratată ca lipsă din gestiune: nedeductibilă și cu TVA."},
+ {id:"sto4",v:0,t:"Dacă am lipsuri la inventar",s:"Stabilesc dacă lipsa e imputabilă; perisabilitățile în limita legală sunt deductibile, restul nu.",
+  r:[{c:"Lipsă în limita normelor de perisabilitate",a:"Deductibilă (scăzăminte, perisabilități, pierderi din manipulare / depozitare, potrivit legii). Fără ajustare TVA.",k:"ok"},{c:"Lipsă imputabilă (gestionar, transportator)",a:"Imput la valoarea de înlocuire. Cheltuiala e deductibilă în limita venitului din imputare; TVA dedusă se ajustează.",k:"warn"},{c:"Lipsă neimputabilă, peste norme",a:"Cheltuială nedeductibilă + ajustare TVA.",k:"bad"},{c:"Furt dovedit cu acte de la organele judiciare",a:"TVA nu se ajustează; deductibilitatea cheltuielii depinde de asigurare.",k:"warn"}],
+  b:["Compensez plusuri cu minusuri doar pentru sortimente care se pot confunda, din aceeași gestiune și aceeași perioadă.","TVA aferentă lipsurilor se calculează în luna constatării."],
+  d:["Liste de inventariere semnate","Proces-verbal de inventariere cu explicațiile gestionarului","Decizie de imputare / angajament de plată","Notă de calcul perisabilități"],
+  tm:"Cod fiscal art. 25 alin. (3) lit. d) și alin. (4) lit. c); art. 304; HG 831/2004 (norme de perisabilitate); OMFP 2861/2009."},
+ {id:"sto5",v:0,t:"Dacă am stocuri, am inventariere anuală",s:"Cel puțin o dată pe an, cu decizie, comisie și registru-inventar.",
+  b:["Decizie scrisă de inventariere (perioadă, comisie, gestiuni).","Declarația gestionarului înainte de inventar.","Liste pe gestiuni, semnate de comisie și gestionar.","Rezultatele se înregistrează în contabilitate și în Registrul-inventar.","Stocurile la terți se confirmă în scris.","Inventarul se face și la predarea-primirea gestiunii."],
+  d:["Decizie","Declarații gestionari","Liste de inventariere","Proces-verbal al comisiei","Registrul-inventar"],
+  tm:"Legea contabilității nr. 82/1991 art. 7; OMFP 2861/2009."},
+ {id:"sto6",v:0,t:"Dacă primesc marfă: recepție și cut-off",s:"Fiecare intrare are NIR; ce e pe drum sau fără factură la sfârșitul lunii se înregistrează separat.",
+  b:["Factura furnizorului se verifică cu NIR-ul și documentul de livrare (cantitate, preț).","Marfă sosită fără factură: 371 = 408 (facturi nesosite), cu TVA neexigibilă.","Marfă facturată și încă nesosită: 327 (mărfuri în curs de aprovizionare).","Reducerile comerciale primite reduc costul stocului; bonusurile anuale se estimează la închidere.","Metoda de ieșire din gestiune (FIFO / cost mediu) se aplică consecvent."],
+  d:["Factură","NIR","Aviz / CMR / packing list","Contract cu grila de bonusuri"],
+  tm:"OMFP 1802/2014 (costul de achiziție, reduceri comerciale, contabilitatea de angajamente)."}
+]},
+{id:"chel",ico:"🧾",name:"Furnizori și cheltuieli",sub:"servicii, protocol, auto, sponsorizări",color:"#d97706",items:[
+ {id:"chel1",v:1,t:"Dacă am facturi de servicii",s:"Factura singură nu ajunge: am nevoie de contract și de dovada că serviciul a fost prestat efectiv.",
+  b:["Contract (sau comandă acceptată) cu obiect, tarif și mod de calcul.","Anexă la factură: raport de activitate, situație de lucrări, proces-verbal de recepție, livrabile, corespondență.","Pot explica de ce aveam nevoie de serviciu (legătura cu activitatea).","Pentru consultanță / management: livrabile concrete, nu descrieri generice."],
+  r:[{c:"Am contract + dovezi de prestare",a:"Cheltuială deductibilă; TVA deductibilă.",k:"ok"},{c:"Am doar factura",a:"Risc mare la control: cheltuială nedeductibilă și TVA respinsă.",k:"bad"}],
+  d:["Contract","Anexă / raport / situație de lucrări","Proces-verbal de recepție a serviciilor"],
+  tm:"Cod fiscal art. 25 alin. (1) (cheltuieli efectuate în scopul desfășurării activității economice); art. 297 (drept de deducere TVA).",at:"Codul fiscal actual nu mai enumeră expres documentele, dar practica ANAF și a instanțelor cere în continuare dovada prestării efective."},
+ {id:"chel2",v:1,t:"Dacă am management, consultanță sau redevențe de la afiliați nerezidenți",s:"Din 2026: deductibile în limita a 1% din totalul cheltuielilor (firme cu cifra de afaceri până la 50 mil. euro).",
+  b:["Calculez ponderea acestor cheltuieli în totalul cheltuielilor.","Limita nu se aplică cheltuielilor capitalizate în active și contribuabililor cu acord de preț în avans.","Separat de limită: dosarul prețurilor de transfer și dovada prestării."],
+  f:"Deductibil = min( cheltuieli cu afiliați nerezidenți ; 1% × total cheltuieli )",
+  tm:"Legea 239/2025 (modificări la Titlul II Cod fiscal), aplicabilă din 2026.",at:"Regula are detalii de calcul pe anul de referință 2024 și excepții — verifică textul pe situația concretă."},
+ {id:"chel3",v:2,calc:"prot",t:"Dacă am cheltuieli de protocol",s:"Deductibile în limita a 2% dintr-o bază ajustată; TVA la cadourile peste 100 lei intră tot în protocol.",
+  f:"Limită = 2% × ( profit contabil + cheltuiala cu impozitul pe profit + cheltuielile de protocol )<br>Nedeductibil = cheltuieli de protocol − limită (dacă e pozitiv)",
+  b:["În protocol intră: mese cu parteneri, cadouri, tratații, cazare / transport pentru invitați.","Cadou cu valoare peste 100 lei: colectez TVA, iar TVA-ul colectat se adaugă la cheltuiala de protocol.","Dacă firma e pe pierdere contabilă, limita se calculează tot cu formula; poate rezulta zero."],
+  d:["Facturi / bonuri","Referat sau notă cu ocazia și participanții"],
+  tm:"Cod fiscal art. 25 alin. (3) lit. a)."},
+ {id:"chel4",v:2,t:"Dacă fac sponsorizări",s:"Cheltuiala e nedeductibilă, dar se scade din impozitul pe profit, în limită.",
+  f:"Se scade din impozit = min( 0,75% × cifra de afaceri ; 20% × impozitul pe profit datorat )",
+  b:["Contract de sponsorizare semnat înainte de plată.","Beneficiar ONG / unitate de cult: înscris în Registrul entităților pentru care se acordă deduceri fiscale la data contractului.","Ce depășește limita se reportează în anii următori (verifică numărul de ani pe textul la zi)."],
+  d:["Contract de sponsorizare","Dovada plății","Extras din Registrul entităților"],
+  tm:"Cod fiscal art. 25 alin. (4) lit. i); Legea 32/1994."},
+ {id:"chel5",v:2,t:"Dacă am autoturisme",s:"50% din cheltuieli sunt nedeductibile dacă mașina nu e folosită exclusiv pentru activitate.",
+  r:[{c:"Folosință mixtă (și personală)",a:"50% din cheltuieli deductibile (combustibil, reparații, asigurări, leasing). Limita nu se aplică amortizării.",k:"warn"},{c:"Folosință exclusiv economică, dovedită cu foi de parcurs",a:"100% deductibil.",k:"ok"},{c:"Agenți de vânzări / achiziții, pază, curierat, taxi, închiriere, școli de șoferi, mașini-marfă",a:"100% deductibil prin lege.",k:"ok"}],
+  b:["Se aplică vehiculelor de cel mult 3.500 kg și 9 locuri.","Persoanele cu funcții de conducere: un singur autoturism fiecare.","TVA: regulă similară de 50% la art. 298 (neverificată azi pe text).","Amortizarea fiscală a autoturismelor are plafon lunar separat (art. 28)."],
+  d:["Foi de parcurs (dată, traseu, scop, km)","Situația autovehiculelor cu regimul de folosință"],
+  tm:"Cod fiscal art. 25 alin. (3) lit. l) și m); art. 298."},
+ {id:"chel6",v:2,t:"Dacă furnizorul e inactiv sau are cod de TVA anulat",s:"Cheltuiala și TVA-ul devin nedeductibile. Verific partenerii înainte de plată.",
+  b:["Verific periodic Registrul contribuabililor inactivi și Registrul persoanelor înregistrate în scopuri de TVA.","Verific și Registrul TVA la încasare: la acești furnizori deduc TVA doar la plată.","Din 2026 o firmă devine inactivă și dacă nu are cont bancar sau nu depune situațiile financiare."],
+  tm:"Cod fiscal art. 25 alin. (4) lit. j); art. 11; Legea 239/2025 (noi cazuri de inactivitate)."},
+ {id:"chel7",v:2,t:"Dacă am amenzi, penalități, cheltuieli sociale",s:"Amenzile către stat sunt nedeductibile; cheltuielile sociale au limită de 5% din salarii.",
+  r:[{c:"Amenzi, dobânzi, penalități datorate autorităților",a:"Nedeductibile.",k:"bad"},{c:"Penalități contractuale între firme",a:"Deductibile, dacă există contract și sunt legate de activitate.",k:"ok"},{c:"Cheltuieli sociale (cadouri salariați, ajutoare, tichete cadou, creșă)",a:"Deductibile în limita a 5% din cheltuielile cu salariile.",k:"warn"},{c:"Cotizații la asociații profesionale / ONG",a:"Deductibile până la echivalentul a 4.000 euro pe an.",k:"warn"}],
+  tm:"Cod fiscal art. 25 alin. (3) lit. b) și alin. (4) lit. b), k)."},
+ {id:"chel8",v:1,t:"Dacă plătesc în numerar",s:"Există plafoane zilnice; depășirea se sancționează cu procent din sumă.",
+  b:["Către o persoană juridică: 5.000 lei pe zi pe furnizor, cel mult 10.000 lei pe zi în total.","Către magazine cash and carry: 10.000 lei pe zi.","Către / de la persoane fizice: 10.000 lei pe zi pe persoană.","Încasări de la persoane juridice: 5.000 lei pe zi de la fiecare.","Soldul casieriei la sfârșitul zilei: cel mult 50.000 lei.","Plățile nu se fragmentează ca să ocolească plafonul."],
+  d:["Registru de casă","Chitanțe / bonuri","Dispoziții de plată și deconturi"],
+  tm:"Legea 70/2015 privind disciplina financiară a operațiunilor în numerar.",at:"Plafoanele s-au modificat de mai multe ori; cele de mai sus sunt cele indicate constant de surse pentru 2026."},
+ {id:"chel9",v:0,t:"Dacă plătesc servicii către nerezidenți",s:"Trei verificări: reținere la sursă, taxare inversă la TVA, declarații.",
+  b:["Impozit pe veniturile nerezidenților: se reține la sursă, cu excepția cazului în care convenția de evitare a dublei impuneri dă altă cotă.","Pentru cota din convenție am nevoie de certificatul de rezidență fiscală al furnizorului, valabil pentru anul plății.","TVA: taxare inversă (4426 = 4427) pentru servicii cu locul prestării în România.","Declar: D100 (impozitul reținut), D207 (anual), D390 pentru servicii din UE.","Impozitul nereținut și suportat de firmă este cheltuială nedeductibilă."],
+  d:["Contract","Certificat de rezidență fiscală (original / traducere)","Factură"],
+  tm:"Cod fiscal Titlul VI (art. 223–224, 230); art. 307 alin. (2); art. 25 alin. (4) lit. a)."},
+ {id:"chel10",v:0,t:"Dacă nu am primit factura până la închiderea lunii",s:"Estimez cheltuiala din contract, ca luna să fie completă.",
+  b:["Cheltuieli fără factură: estimare pe 408, din contracte și consumuri.","Cheltuieli plătite în avans: 471 și trecere lunară pe cost.","Avansurile plătite furnizorilor se închid la primirea facturii finale."],
+  tm:"OMFP 1802/2014 (contabilitatea de angajamente)."}
+]},
+{id:"cli",ico:"👥",name:"Clienți și creanțe",sub:"provizioane, pierderi, TVA neîncasat",color:"#059669",items:[
+ {id:"cli1",v:2,calc:"prov",t:"Dacă am clienți incerți: provizionul (ajustarea) de creanțe",s:"Contabil înregistrez toată suma considerată nerecuperabilă; fiscal deduc 0%, 30% sau 100%, după situație.",
+  r:[{c:"Clientul e în faliment (hotărâre judecătorească de deschidere a procedurii) sau persoană fizică în insolvență",a:"100% deductibil, dacă creanța nu e garantată și debitorul nu e afiliat.",k:"ok"},{c:"Creanța e neîncasată de peste 270 de zile de la scadență, nu e garantată, clientul nu e afiliat",a:"30% deductibil, 70% nedeductibil.",k:"warn"},{c:"Sub 270 de zile de la scadență",a:"0% deductibil.",k:"bad"},{c:"Clientul e afiliat sau creanța e garantată de altă persoană",a:"0% deductibil, indiferent de vechime.",k:"bad"}],
+  b:["Contabil: mut creanța în 4118 (clienți incerți) și constitui ajustarea pentru întreaga sumă estimată ca nerecuperabilă (6814 = 491), nu doar pentru partea deductibilă.","Regula de 30% privește doar creanțele din vânzări de bunuri, lucrări și servicii către clienți.","La încasare sau la scoaterea din evidență reiau ajustarea pe venit; venitul e impozabil doar pentru partea care a fost dedusă.","Țin o situație pe client: sumă, scadență, zile întârziere, procent dedus, document justificativ."],
+  d:["Hotărârea / decizia conducerii de constituire a ajustării","Balanța clienților pe vechime","Dovezi de recuperare: notificări, somații, acțiune în instanță","Hotărârea judecătorească de deschidere a falimentului (din Buletinul Procedurilor de Insolvență)","Aviz juridic, pentru clienții în litigiu"],
+  tm:"Cod fiscal art. 26 alin. (1) lit. c) (30%, 270 de zile, negarantată, neafiliat) și lit. j) (100%, faliment); OMFP 1802/2014."},
+ {id:"cli2",v:2,t:"Dacă scot o creanță din evidență (pierdere)",s:"Pierderea e deductibilă doar pentru partea acoperită de provizion deductibil sau în cazurile enumerate de lege.",
+  r:[{c:"Procedura de faliment a debitorului a fost închisă prin hotărâre judecătorească",a:"Pierdere deductibilă.",k:"ok"},{c:"Plan de reorganizare confirmat prin sentință (partea redusă prin plan)",a:"Pierdere deductibilă.",k:"ok"},{c:"Debitor decedat fără posibilitate de recuperare de la moștenitori; SRL cu asociat unic dizolvat; debitor lichidat fără succesor",a:"Pierdere deductibilă.",k:"ok"},{c:"Debitor cu dificultăți financiare majore care îi afectează întreg patrimoniul (condiții în norme)",a:"Pierdere deductibilă.",k:"ok"},{c:"Creanță asigurată",a:"Pierdere deductibilă.",k:"ok"},{c:"Creanță prescrisă, iertare de datorie, alte cazuri",a:"Pierdere nedeductibilă pentru partea neacoperită de provizion deductibil.",k:"bad"}],
+  d:["Hotărârea judecătorească definitivă","Decizia conducerii de scoatere din evidență","Dosarul demersurilor de recuperare"],
+  tm:"Cod fiscal art. 25 alin. (4) lit. h) pct. 1–6.",at:"Creanța scoasă din activ se urmărește în continuare în afara bilanțului (cont 8034) până la prescripție sau încasare."},
+ {id:"cli3",v:2,t:"Dacă nu mai pot încasa: recuperez TVA colectată",s:"Pot reduce baza de impozitare la falimentul clientului sau, la persoane fizice, după 12 luni.",
+  r:[{c:"Client intrat în faliment",a:"Ajustez TVA începând cu data sentinței / încheierii de intrare în faliment, în 5 ani de la 1 ianuarie a anului următor.",k:"ok"},{c:"Plan de reorganizare confirmat, care îmi reduce sau elimină creanța",a:"Ajustez de la data hotărârii de confirmare a planului.",k:"ok"},{c:"Client persoană fizică, neîncasat 12 luni de la termenul de plată",a:"Ajustez dacă dovedesc demersuri: măsuri comerciale până la 1.000 lei, proceduri judiciare peste 1.000 lei. Nu se aplică între afiliați.",k:"warn"},{c:"Client persoană juridică doar întârziat sau în insolvență fără faliment / plan",a:"Nu pot ajusta TVA.",k:"bad"}],
+  b:["Emit factură de ajustare (cu minus) și o declar în decont.","Dacă încasez ulterior, anulez ajustarea pentru suma încasată."],
+  tm:"Cod fiscal art. 287 lit. d) și f)."},
+ {id:"cli4",v:1,t:"Dacă emit facturi: termene și e-Factura",s:"Factura se transmite în RO e-Factura în 5 zile lucrătoare de la emitere.",
+  b:["Termenul de transmitere: 5 zile lucrătoare de la data emiterii (din 2026; înainte erau 5 zile calendaristice).","Verific zilnic că toate facturile emise au fost transmise și validate în SPV.","Factura se emite cel târziu în a 15-a zi a lunii următoare celei în care a avut loc livrarea / prestarea; termenul nu amână exigibilitatea TVA, care rămâne la data livrării.","Avans încasat: emit factură de avans, TVA exigibilă la încasare; o stornez la factura finală.","Livrări nefacturate la sfârșitul lunii: 418 = 70x, cu TVA neexigibilă."],
+  tm:"Cod fiscal art. 319 alin. (16); OUG 120/2021 art. 10, modificată prin OUG 89/2025; Cod fiscal art. 282.",at:"Amenzile pentru netransmitere diferă după mărimea contribuabilului; pentru facturile B2B primite și înregistrate fără a fi trecut prin sistem sursele indică amendă de 15% din valoare."},
+ {id:"cli5",v:2,t:"Dacă aplic TVA la încasare",s:"Plafonul de cifră de afaceri: 5.000.000 lei în 2026, 5.500.000 lei din 2027.",
+  b:["Plafon: 5.000.000 lei în perioada 1 martie – 31 decembrie 2026; 5.500.000 lei de la 1 ianuarie 2027.","Colectez TVA la încasarea facturii; deduc TVA de la furnizori doar la plată.","Urmăresc lunar plafonul; la depășire ies din sistem prin notificare."],
+  tm:"Cod fiscal art. 282 alin. (3), modificat prin OG 8/2026 (material ANAF)."},
+ {id:"cli6",v:0,t:"Dacă am creanțe și datorii în valută",s:"Le reevaluez lunar la cursul BNR din ultima zi bancară.",
+  b:["Reevaluare lunară a soldurilor în valută: clienți, furnizori, bănci, împrumuturi.","Diferențele merg pe 665 / 765.","Avansurile în valută pentru bunuri și servicii nu se reevaluează (nu sunt elemente monetare)."],
+  tm:"OMFP 1802/2014 (evaluarea elementelor monetare în valută)."},
+ {id:"cli7",v:0,t:"Dacă acord reduceri și bonusuri clienților",s:"Reducerea acordată după livrare se face cu factură de reducere și ajustează TVA.",
+  b:["Reducere comercială după facturare: factură cu minus, baza de TVA se reduce (art. 287 lit. c).","Bonusurile de volum datorate și nefacturate la sfârșit de perioadă se estimează.","Verific că reducerea respectă politica comercială aprobată."],
+  tm:"Cod fiscal art. 287 lit. c); OMFP 1802/2014."}
+]},
+{id:"ext",ico:"🌍",name:"Export, intracomunitar, import",sub:"dosarul de scutire, pe situații",color:"#7c3aed",items:[
+ {id:"ext1",v:1,t:"Dacă am export (în afara UE): dosarul de scutire de TVA",s:"Scutirea se ține cu dovada că bunurile au ieșit din UE și că eu sunt exportatorul.",
+  flow:[{n:"Situația 1",h:"B2B + transport făcut de un terț",d:["Contract","Factura de export","CMR","Declarația vamală de export (DVE) validată","Factura de transport"]},{n:"Situația 2",h:"B2B + transport asigurat de importator sau de exportator",d:["Contract","Factura de export","CMR","DVE validată"]},{n:"Situația 3",h:"B2B + transport terț + livrare direct la clientul final",d:["Contract","Factura de export","CMR semnat de client + locul de destinație","DVE validată + datele noastre fiscale trecute pe declarație"]}],
+  b:["În DVE apar ca exportator (datele fiscale ale firmei mele).","Am certificarea ieșirii din UE (confirmarea biroului vamal de ieșire), nu doar declarația depusă.","Transport internațional: cod UIT în RO e-Transport înainte de plecare.","Factura are mențiunea de scutire și nu poartă TVA."],
+  tm:"Cod fiscal art. 294 alin. (1) lit. a) și b); OMFP 103/2016, modificat prin OMFP 2148/2020 (documentele de justificare a scutirii).",at:"Fără dovada ieșirii din UE, la control livrarea se tratează ca livrare internă și se colectează TVA."},
+ {id:"ext2",v:1,t:"Dacă am livrare intracomunitară (către alt stat UE)",s:"Trei condiții cumulative: cod TVA valid al clientului, dovada transportului în alt stat membru, declarare corectă în D390.",
+  flow:[{n:"Situația 4",h:"B2B + transport făcut de un terț",d:["Contract","Factură","CMR semnat de client","Factura de transport"]},{n:"Situația 5",h:"B2B + transport asigurat de client sau de noi",d:["Contract","Factură","CMR semnat de client","Declarația clientului de primire a bunurilor"]},{n:"Situația 6",h:"B2B + transport terț + declarație vamală făcută în numele clientului",d:["Contract","Factură","CMR semnat de client","Factura de transport","DVE cu mențiunea facturii noastre"]},{n:"Situația 7",h:"B2B + transport terț + livrare direct la clientul final",d:["Contract","Factură","CMR semnat de client + locul de destinație"]}],
+  b:["Verific codul de TVA al clientului în VIES la data livrării și păstrez dovada interogării.","Dovada transportului: cel puțin două documente necontradictorii, emise de părți independente (de exemplu CMR semnat + factura transportatorului, poliță de asigurare sau dovada plății transportului).","Când transportă clientul: declarație scrisă a lui că bunurile au ajuns în statul de destinație.","Declar în D390; declararea greșită sau lipsă poate anula scutirea.","Intrastat peste prag; cod UIT în RO e-Transport."],
+  tm:"Cod fiscal art. 294 alin. (2) lit. a); Regulamentul (UE) 282/2011 art. 45a; OMFP 103/2016, modificat prin OMFP 2148/2020.",at:"Cod de TVA invalid la data livrării sau lipsa dovezii de transport = TVA românesc colectat la control."},
+ {id:"ext3",v:0,t:"Dacă am import (din afara UE)",s:"Am nevoie de declarația vamală pe numele meu și de dovada transportului; transportul intră în baza de TVA și în costul mărfii.",
+  b:["Declarația vamală de import (DVI) cu firma mea ca importator.","Dovada transportului: CMR / conosament (B/L) / scrisoare de transport aerian (AWB) + factura de transport.","Baza de TVA la import: valoarea în vamă + taxe vamale și accize + cheltuieli accesorii (transport, asigurare, comisioane) până la primul loc de destinație.","TVA: plătită în vamă sau, cu certificat de amânare, prin taxare inversă în decont.","Costul stocului include transportul, asigurarea și taxele vamale.","Curs: cel din declarația vamală pentru TVA; cursul BNR pentru înregistrarea facturii.","Transport internațional: cod UIT în RO e-Transport."],
+  d:["Factura externă","DVI","Document de transport + factura de transport","NIR","Certificat de origine, dacă cer taxe vamale preferențiale"],
+  tm:"Cod fiscal art. 285, art. 289 (baza la import), art. 326 (plata TVA la import); Codul vamal al Uniunii."},
+ {id:"ext4",v:0,t:"Dacă am achiziție intracomunitară de bunuri",s:"Taxare inversă, D390, Intrastat, cod UIT.",
+  b:["Verific codul de TVA al furnizorului în VIES.","Taxare inversă: 4426 = 4427 la cota din România.","Curs valutar: cel din data exigibilității TVA.","Dacă nu primesc factura la timp, emit autofactură în termenul legal.","Declar în D390 (achiziții) și în D300; Intrastat peste prag.","Cod UIT în RO e-Transport înainte de intrarea în țară.","Recepție cu NIR; transportul facturat separat intră în costul mărfii."],
+  d:["Factura furnizorului","CMR","NIR","Dovada VIES"],
+  tm:"Cod fiscal art. 273, art. 284, art. 290, art. 308, art. 320; OUG 41/2022 (e-Transport)."},
+ {id:"ext5",v:0,t:"Dacă am servicii cu parteneri din UE",s:"Regula B2B: locul prestării e la beneficiar; taxare inversă și D390.",
+  b:["Servicii primite din UE: taxare inversă în România, D390 (cod S la achiziții).","Servicii prestate către firme din UE: fără TVA românesc, D390; verific codul de TVA al clientului.","Excepții de la regula generală: servicii legate de imobile, transport de persoane, restaurante, evenimente.","Trebuie cod special de TVA (art. 317) dacă nu sunt plătitor de TVA."],
+  tm:"Cod fiscal art. 278, art. 307 alin. (2), art. 317."}
+]},
+{id:"imo",ico:"🏢",name:"Imobilizări și chirii",sub:"notificare TVA, mijloace fixe, amortizare",color:"#0891b2",items:[
+ {id:"imo1",v:2,t:"Dacă am chirii pentru imobile (plătite sau încasate)",s:"Închirierea de imobile e scutită de TVA. Factura poate avea TVA numai dacă proprietarul a depus notificarea de opțiune pentru taxare.",
+  r:[{c:"Primesc factură de chirie cu TVA",a:"Cer proprietarului copia notificării depuse la ANAF. Fără ea, TVA-ul e facturat greșit și deducerea mea e în risc.",k:"warn"},{c:"Primesc factură de chirie fără TVA",a:"În regulă: operațiune scutită. Nu deduc nimic.",k:"ok"},{c:"Eu închiriez și vreau să facturez cu TVA",a:"Depun notificarea de opțiune (formular din norme), pentru tot imobilul sau pentru o suprafață; taxez de la data din notificare.",k:"ok"},{c:"Eu închiriez fără TVA un imobil pentru care am dedus TVA",a:"Trebuie să ajustez TVA dedusă la achiziție / construcție.",k:"bad"}],
+  b:["Excepții care sunt mereu cu TVA: cazare hotelieră, parcări, seifuri, utilaje fixate în imobil.","Verific și: contractul, garanția (nu e venit / cheltuială până la reținere), refacturarea utilităților."],
+  d:["Contract de închiriere","Copia notificării de opțiune pentru taxare","Facturi"],
+  tm:"Cod fiscal art. 292 alin. (2) lit. e) și alin. (3); Norme metodologice pct. 57 (notificarea)."},
+ {id:"imo2",v:1,t:"Dacă plătesc chirie unei persoane fizice",s:"Firma reține la sursă impozitul: 10% aplicat la chiria minus 20% cheltuială forfetară (adică 8% din chiria brută).",
+  b:["Contract scris; persoana fizică îl înregistrează la ANAF.","Impozit reținut = 10% × (chiria brută − 20% forfetar); este impozit final, proprietarul nu mai depune declarația unică pentru această chirie.","Virez impozitul până pe 25 ale lunii următoare reținerii.","Declar în D100 și, anual, în D205.","Utilitățile plătite direct furnizorilor se justifică prin contract."],
+  tm:"Cod fiscal art. 83–85 (venituri din cedarea folosinței bunurilor); material ANAF «Chirii 2026».",f:"Impozit reținut = 10% × (Chirie − 20% × Chirie) = 8% × Chirie",at:"Regim diferit pentru închirierea în scop turistic. Procentele sunt din materialul ANAF din aprilie 2026."},
+ {id:"imo3",v:2,t:"Dacă cumpăr un activ: mijloc fix sau obiect de inventar?",s:"Din 2026 pragul fiscal al mijlocului fix este 5.000 lei.",
+  r:[{c:"Valoare de intrare de cel puțin 5.000 lei și durată de utilizare peste un an",a:"Mijloc fix: se amortizează pe durata din catalog.",k:"ok"},{c:"Sub 5.000 lei",a:"Obiect de inventar: cheltuială la darea în folosință.",k:"ok"},{c:"Mijloace fixe între 2.500 și 5.000 lei aflate în sold la 31.12.2025",a:"Valoarea rămasă se recuperează pe durata normală rămasă.",k:"warn"}],
+  b:["Proces-verbal de punere în funcțiune; amortizarea începe din luna următoare.","Registrul mijloacelor fixe se reconciliază lunar cu balanța.","Amortizarea fiscală poate diferi de cea contabilă: diferența se urmărește în registrul de evidență fiscală.","Echipamente tehnologice noi puse în funcțiune în 2026: opțional amortizare superaccelerată (până la 65% în primul an)."],
+  d:["Factură","Proces-verbal de recepție și punere în funcțiune","Fișa mijlocului fix"],
+  tm:"Cod fiscal art. 28, modificat prin OUG 8/2026 (material ANAF); HG 2139/2004 (catalogul duratelor)."},
+ {id:"imo4",v:0,t:"Dacă vând sau casez un mijloc fix",s:"Valoarea rămasă e deductibilă; verific ajustarea de TVA la bunurile de capital.",
+  b:["Vânzare: venit din vânzare, descărcare de valoarea rămasă neamortizată.","Casare: proces-verbal de casare aprobat; valoarea rămasă se trece pe cheltuială.","TVA la bunuri de capital: perioadă de ajustare 5 ani (20 de ani pentru imobile); la casare înainte de termen analizez dacă se ajustează.","Mijloc fix lipsă sau degradat neimputabil: regula de la casări de stocuri (nedeductibil + TVA, cu excepții)."],
+  d:["Proces-verbal de casare","Factură de vânzare","Documente de valorificare a deșeurilor"],
+  tm:"Cod fiscal art. 28, art. 25 alin. (4) lit. c), art. 305."},
+ {id:"imo5",v:2,t:"Dacă reevaluez imobilizările",s:"Scăderea din reevaluare este cheltuială nedeductibilă.",
+  b:["Reevaluarea se face pentru toată clasa de active, cu evaluator autorizat.","Descreșterea de valoare înregistrată pe cheltuială este nedeductibilă.","Pentru impozitul pe clădiri există termene de reevaluare separate — verifică la taxele locale."],
+  tm:"Cod fiscal art. 25 alin. (4) lit. l); OMFP 1802/2014."},
+ {id:"imo6",v:0,t:"Dacă vând sau cumpăr un imobil",s:"TVA depinde de vechimea construcției și de opțiunea vânzătorului.",
+  b:["Construcție nouă sau teren construibil: cu TVA.","Construcție veche / teren neconstruibil: scutit, cu posibilitatea opțiunii de taxare prin notificare.","Între plătitori de TVA: taxare inversă (art. 331).","La scutire, vânzătorul analizează ajustarea TVA dedusă inițial."],
+  tm:"Cod fiscal art. 292 alin. (2) lit. f) și alin. (3); art. 331; art. 305."}
+]},
+{id:"tva",ico:"💶",name:"TVA și sisteme ANAF",sub:"deducere, taxare inversă, e-Factura, SAF-T",color:"#dc2626",items:[
+ {id:"tva1",v:0,t:"Dacă deduc TVA dintr-o factură de achiziție",s:"Trei verificări: factura e corectă și în e-Factura, achiziția servește operațiuni taxabile, furnizorul e plătitor activ.",
+  r:[{c:"Factura B2B nu a trecut prin RO e-Factura",a:"Nu e considerată factură originală: nu deduc și nu o înregistrez până nu apare în SPV.",k:"bad"},{c:"Furnizorul aplică TVA la încasare",a:"Deduc doar la plata facturii (4428, apoi 4426).",k:"warn"},{c:"Furnizor inactiv sau cu cod de TVA anulat",a:"Nu deduc TVA; cheltuiala e nedeductibilă la inactivi.",k:"bad"},{c:"Achiziția e pentru operațiuni scutite fără drept de deducere sau pentru uz personal",a:"Nu deduc; dacă e uz mixt, aplic pro-rata.",k:"bad"}],
+  b:["Factura conține elementele obligatorii de la art. 319 alin. (20).","Verific furnizorul în registrele ANAF (plătitori TVA, inactivi, TVA la încasare).","Dreptul de deducere se poate exercita în termenul de prescripție, dacă am ratat perioada."],
+  tm:"Cod fiscal art. 297, art. 299, art. 319; OUG 120/2021."},
+ {id:"tva2",v:1,t:"Dacă factura ar trebui să fie cu taxare inversă",s:"La anumite livrări între plătitori de TVA din România, TVA nu se plătește furnizorului.",
+  b:["Operațiuni tipice: deșeuri, cereale și plante tehnice, masă lemnoasă, clădiri și terenuri taxabile, energie către comercianți.","Telefoane, laptopuri, tablete, console, circuite integrate: taxare inversă doar dacă factura are cel puțin 22.500 lei fără TVA.","Pentru o parte din listă (cereale, energie, certificate, electronice) măsura are termen: 31 decembrie 2026 — urmăresc prelungirea.","Furnizorul facturează fără TVA, cu mențiunea «taxare inversă»; eu înregistrez 4426 = 4427.","Dacă furnizorul a pus TVA din greșeală, nu am drept de deducere: cer corectarea facturii.","Ambele părți trebuie să fie înregistrate în scopuri de TVA în România."],
+  tm:"Cod fiscal art. 331 alin. (2) și alin. (6).",at:"Taxarea inversă aplicată greșit este o constatare frecventă la control: se refuză deducerea TVA."},
+ {id:"tva3",v:0,t:"Dacă trebuie să ajustez TVA dedusă",s:"Ajustez când bunul nu mai e folosit pentru operațiuni cu drept de deducere.",
+  b:["Bunuri lipsă sau degradate fără justificare: ajustez (vezi Stocuri → casări).","Bunuri de capital: 5 ani, respectiv 20 de ani la imobile; ajustarea se face proporțional cu perioada rămasă.","Trecere la operațiuni scutite, de exemplu închiriere fără TVA: ajustez.","Nu ajustez pentru bunuri distruse, pierdute sau furate, dacă pot dovedi situația."],
+  tm:"Cod fiscal art. 304, art. 305."},
+ {id:"tva4",v:1,t:"Dacă verific cotele de TVA",s:"Din 1 august 2025: cota standard 21% și cota redusă 11%.",
+  b:["Cota standard 21%; cota redusă 11% (alimente, medicamente, cărți, cazare, restaurante și altele).","Locuințe: regimul tranzitoriu de 9% a expirat în 2026 (sursele indică 30 septembrie 2026, după o prelungire); acum se aplică 21%.","La facturile de avans emise înainte de schimbarea cotei, regularizarea se face la cota de la data livrării."],
+  tm:"Cod fiscal art. 291, modificat prin Legea 141/2025.",at:"Cotele de 5% și 9% nu mai există; lista bunurilor cu cotă redusă se verifică pe art. 291 la zi."},
+ {id:"tva5",v:1,t:"Dacă verific declarațiile lunare",s:"D300, D390, D100, D112 până pe 25; D394 până pe 30; SAF-T până în ultima zi a lunii următoare.",
+  b:["D300 decont TVA: 25 ale lunii următoare perioadei.","D390 recapitulativă: 25, doar în lunile cu operațiuni intracomunitare.","D394: până pe 30 ale lunii următoare; rămâne obligatorie în 2026 (ANAF analizează simplificarea ei).","D100 și D112: 25.","D406 SAF-T: ultima zi a lunii următoare perioadei; secțiunea Active se depune anual, Stocurile la cerere.","Corelații: D300 cu jurnalele de TVA și balanța (4423 / 4424); D390 cu D300; D394 cu jurnalele; SAF-T cu balanța."],
+  tm:"Cod fiscal art. 323, art. 325; Cod procedură fiscală art. 59^1; OPANAF 1783/2021."},
+ {id:"tva6",v:1,t:"Dacă primesc decontul precompletat RO e-TVA",s:"ANAF compară decontul depus cu datele din sistemele sale; diferențele se justifică.",
+  b:["Compar lunar decontul precompletat (P300) cu D300 înainte de depunere.","Explic diferențele: facturi cu altă dată, TVA la încasare, importuri, bonuri fiscale, facturi neînregistrate.","Regimul notificărilor de conformare și al sancțiunilor a fost modificat de mai multe ori (OUG 89/2025, OUG 13/2026): verific regula la zi."],
+  tm:"OUG 70/2024, cu modificările ulterioare."},
+ {id:"tva7",v:1,t:"Dacă transport bunuri: RO e-Transport",s:"Cod UIT înainte de plecare, pentru bunurile cu risc fiscal ridicat în trafic intern și pentru orice transport internațional de bunuri.",
+  b:["Transport internațional (import, export, intracomunitar): se declară indiferent de natura bunurilor.","Transport intern: doar bunurile cu risc fiscal ridicat, peste pragurile de greutate sau valoare.","Codul UIT are valabilitate limitată; datele vehiculului se actualizează la schimbare.","Stabilesc clar cine declară: furnizor, beneficiar sau transportator."],
+  tm:"OUG 41/2022, modificată prin OUG 129/2024.",at:"Sancțiunile pot include confiscarea contravalorii bunurilor nedeclarate."},
+ {id:"tva8",v:0,t:"Dacă dau bunuri gratuit sau le folosesc în scop personal",s:"Poate fi livrare către sine, cu TVA de colectat.",
+  b:["Cadouri de mică valoare (până la 100 lei bucata): fără TVA colectată.","Mostre și bunuri acordate pentru stimularea vânzărilor: nu sunt livrare, în condițiile din norme.","Bunuri date salariaților gratuit: colectez TVA, dacă am dedus la achiziție.","Protocol peste limită: vezi Furnizori și cheltuieli → protocol."],
+  tm:"Cod fiscal art. 270 alin. (4) și (8); Norme metodologice."}
+]},
+{id:"trez",ico:"🏦",name:"Trezorerie, capitaluri, salarii",sub:"casă, împrumuturi, dividende, capital social",color:"#be185d",items:[
+ {id:"trez1",v:1,t:"Dacă plătesc sau încasez în numerar",s:"Plafoane zilnice între firme; depășirea se sancționează cu 25% din suma peste plafon.",
+  b:["Plăți către o persoană juridică: 5.000 lei pe zi pe furnizor, cel mult 10.000 lei pe zi în total.","Plăți către magazine cash & carry: 10.000 lei pe zi.","Încasări de la o persoană juridică: 5.000 lei pe zi pe client.","Operațiuni cu persoane fizice: 10.000 lei pe zi pe persoană.","Sold de casă la sfârșitul zilei: cel mult 50.000 lei.","Este interzisă fragmentarea plății unei facturi peste plafon.","Registru de casă zilnic; soldul scriptic = numerarul numărat (proces-verbal lunar)."],
+  tm:"Legea 70/2015, cu modificările ulterioare.",at:"Avansurile spre decontare se justifică în termenul din decizia internă; cele nejustificate se rețin sau se tratează ca avantaj."},
+ {id:"trez2",v:0,t:"Dacă închid conturile de bancă",s:"Soldul din balanță = soldul din extras, la fiecare cont și valută.",
+  b:["Confirmare de sold de la fiecare bancă la sfârșit de an.","Reevaluare lunară a conturilor în valută la cursul BNR.","Sume în curs de lămurire (473, 5125) închise sau explicate.","Dobânzile și comisioanele lunii sunt înregistrate.","Credite: împart partea pe termen scurt de cea pe termen lung; înregistrez dobânda datorată."]},
+ {id:"trez3",v:1,t:"Dacă am împrumuturi de la asociați sau de la firme din grup",s:"Contract, dobândă la nivel de piață, limită de deductibilitate și, la activ net negativ, interdicție de restituire.",
+  r:[{c:"Costuri excedentare ale îndatorării până la 1.000.000 euro pe an",a:"Deductibile integral (plafon 500.000 euro pentru cele cu afiliați, potrivit surselor consultate).",k:"ok"},{c:"Peste plafon",a:"Deductibile în limita a 30% din EBITDA fiscală; restul se reportează.",k:"warn"},{c:"Activul net e sub jumătate din capitalul social",a:"Societatea nu poate restitui împrumuturile către asociați sau afiliați până la reîntregire.",k:"bad"}],
+  b:["Contract de împrumut cu dată certă, dobândă și scadență.","Dobândă între afiliați: la nivel de piață (prețuri de transfer).","Împrumut de la asociat persoană fizică: rețin impozit pe dobânda plătită.","Împrumut în valută: reevaluare lunară."],
+  tm:"Cod fiscal art. 40^2 și art. 27; Legea 31/1990 modificată prin Legea 239/2025."},
+ {id:"trez4",v:1,t:"Dacă distribui dividende",s:"Impozit 16% din 2026, reținut la plată; interdicții dacă activul net e sub jumătate din capital.",
+  r:[{c:"Dividende distribuite din 1 ianuarie 2026",a:"Impozit 16%, reținut și virat până pe 25 ale lunii următoare plății.",k:"ok"},{c:"Dividende distribuite și neplătite până la sfârșitul anului în care s-au aprobat situațiile financiare",a:"Impozitul se plătește până la 25 ianuarie anul următor.",k:"warn"},{c:"Activ net sub jumătate din capitalul social sau pierderi reportate neacoperite",a:"Nu se pot distribui dividende (inclusiv interimare) până la acoperire.",k:"bad"}],
+  b:["Hotărârea adunării generale de repartizare a profitului.","Dividende interimare: pe baza situațiilor financiare interimare, regularizate la sfârșit de an.","Dividende către o persoană juridică română: verific scutirea pentru deținere de minimum 10% timp de un an.","Nerezidenți: certificat de rezidență fiscală pentru cota din convenție.","Declar în D100 și în D205 (D207 pentru nerezidenți)."],
+  tm:"Cod fiscal art. 43 și art. 97 (cota de 16% din 2026 — material ANAF); Legea 31/1990 art. 67, modificat prin Legea 239/2025."},
+ {id:"trez5",v:1,t:"Dacă verific capitalul social și activul net",s:"Capital minim nou pentru SRL și reguli stricte când activul net scade.",
+  b:["SRL: capital social minim 500 lei; 5.000 lei dacă cifra de afaceri depășește 400.000 lei (termen de conformare pentru firmele existente).","Activ net sub jumătate din capitalul social: adunarea generală decide reîntregirea, reducerea capitalului sau dizolvarea.","Până la reîntregire: nu distribui dividende și nu restitui împrumuturi asociaților.","Rezerva legală: 5% din profitul contabil brut, până la 20% din capitalul social — deductibilă.","Societatea trebuie să aibă cont bancar deschis."],
+  tm:"Legea 31/1990 art. 11, art. 153^24 și art. 183; Cod fiscal art. 26 alin. (1) lit. a); Legea 239/2025."},
+ {id:"trez6",v:0,t:"Dacă verific salariile",s:"Statul de plată, D112 și conturile de datorii trebuie să dea aceeași sumă.",
+  b:["Stat de plată = D112 = rulaj 421, 431x, 437x, 444, 436.","Contracte și modificări transmise în REGES înainte de aplicare.","Concedii neefectuate și prime: provizion la sfârșit de an.","Tichete, beneficii și avantaje în natură: verific plafonul neimpozabil (33% din salariul de bază) și tratamentul fiecăruia.","Diurnă: limita neimpozabilă e 2,5 × nivelul pentru instituțiile publice, în cel mult 3 salarii de bază.","Plata contribuțiilor până pe 25; întârzierea peste termenele din lege poate fi infracțiune (reținere la sursă)."],
+  tm:"Cod fiscal Titlul IV și Titlul V; Codul muncii."},
+ {id:"trez7",v:1,t:"Dacă am cel puțin 50 de angajați: persoane cu dizabilități (4%)",s:"Angajez persoane cu handicap în procent de cel puțin 4% din numărul de angajați sau plătesc lunar la bugetul de stat salariul minim pentru fiecare loc neocupat.",
+  f:"Locuri obligatorii = 4% × numărul mediu de angajați din lună<br>Suma datorată = locuri neocupate × salariul de bază minim brut (4.325 lei de la 1 iulie 2026)",
+  r:[{c:"Am angajați cu handicap în procent de cel puțin 4%",a:"Nu datorez nimic.",k:"ok"},{c:"Varianta a): plătesc la buget",a:"Salariul minim brut × locurile neocupate, în fiecare lună.",k:"warn"},{c:"Varianta b): cumpăr produse sau servicii de la unități protejate autorizate",a:"Plătesc la buget cel puțin 50% din sumă; restul îl acopăr cu achiziții (contract de parteneriat, factură, plată). Ce cumpăr în plus se reportează în luna următoare.",k:"ok"},{c:"Nu angajez și nu plătesc",a:"Datorie la bugetul de stat, cu accesorii.",k:"bad"}],
+  b:["Numărul de angajați este numărul mediu din lună; angajații part-time se iau proporțional (4 ore pe zi = 0,5), potrivit Ordinului ANPDPD 1001/2022.","Exemplu: 50 de angajați înseamnă 2 locuri; fără niciun angajat cu handicap: 8.650 lei pe lună la salariul minim de 4.325 lei.","Declar lunar în D100 („vărsăminte de la persoane juridice pentru persoane cu handicap neîncadrate”), cu suma netă după deducerea achizițiilor.","La achiziții, deducerea se calculează la valoarea fără TVA dacă deduc TVA-ul.","Încadrarea în grad de handicap a salariaților se raportează și în REGES-ONLINE.","Legea 153/2025 a restrâns ce pot vinde unitățile protejate: produse din activitatea proprie a persoanelor cu dizabilități."],
+  d:["Situația lunară a numărului mediu de angajați","Contracte de parteneriat cu unitățile protejate, facturi, dovada plății","D100"],
+  tm:"Legea 448/2006 art. 78 alin. (2) și (3); Ordinul ANPDPD 1001/2022; HG 268/2007; HG 146/2026 (salariul minim de la 1 iulie 2026).",at:"Proiectul L387/2026 schimbă regulile pentru unitățile protejate și poate mări suma virată direct la stat; urmăresc dacă se adoptă. Mai sunt de confirmat: situația anuală către ANOFM (până la 31 ianuarie) și tratamentul sumei la impozitul pe profit."}
+]},
+{id:"prof",ico:"📊",name:"Impozit pe profit și închidere",sub:"micro sau profit, rezultat fiscal, bilanț",color:"#475569",items:[
+ {id:"prof1",v:1,t:"Dacă verific regimul: microîntreprindere sau impozit pe profit",s:"Micro în 2026: venituri până la 100.000 euro, cel puțin un salariat, cotă unică 1%.",
+  r:[{c:"Venituri în anul precedent de cel mult 100.000 euro (cumulate cu întreprinderile legate) și cel puțin un salariat cu normă întreagă",a:"Microîntreprindere: 1% din venituri.",k:"ok"},{c:"Depășesc plafonul în cursul anului sau rămân fără salariat (și nu angajez în termen)",a:"Trec la impozit pe profit din trimestrul respectiv.",k:"warn"},{c:"Activitate exclusă de lege (de exemplu bancar, asigurări, jocuri de noroc, resurse naturale)",a:"Nu pot fi micro: impozit pe profit 16%.",k:"bad"}],
+  b:["Verific la fiecare sfârșit de trimestru: plafonul (100.000 euro la cursul BNR de la sfârșitul anului precedent) și salariatul.","Vechea limită de 20% pentru veniturile din consultanță și management apare ca eliminată în majoritatea surselor; o sursă o mai menționează — de confirmat pe art. 47.","Un asociat cu peste 25% poate avea o singură microîntreprindere."],
+  tm:"Cod fiscal art. 47–54, modificate prin OUG 156/2024 și OUG 89/2025 (valorile 2026 — material ANAF)."},
+ {id:"prof2",v:2,t:"Dacă calculez rezultatul fiscal",s:"Profit contabil − venituri neimpozabile − deduceri fiscale + cheltuieli nedeductibile.",
+  f:"Rezultat fiscal = Venituri − Cheltuieli − Venituri neimpozabile − Deduceri + Cheltuieli nedeductibile<br>Impozit = 16% × (Rezultat fiscal − pierdere fiscală recuperată) − sponsorizare în limită − alte credite",
+  b:["Nedeductibile uzuale: impozitul pe profit, amenzi către autorități, protocol peste limită, 50% auto, provizioane peste limită, lipsuri neimputabile, cheltuieli fără documente, sponsorizări.","Neimpozabile uzuale: dividende de la persoane juridice române, reluări de provizioane care au fost nedeductibile.","Deduceri: amortizarea fiscală (în locul celei contabile), rezerva legală.","Registrul de evidență fiscală ținut la zi, pe fiecare element.","Plăți trimestriale până pe 25 ale lunii următoare trimestrului; D101 anual până la 25 iunie."],
+  tm:"Cod fiscal art. 19, art. 25, art. 26, art. 28, art. 41 și art. 42."},
+ {id:"prof3",v:1,t:"Dacă am pierdere fiscală",s:"Se recuperează în limita a 70% din profitul impozabil al fiecărui an, timp de 5 ani.",
+  b:["Pierderile din 2024 încoace: 70% din profit, în 5 ani consecutivi.","Pierderile mai vechi: 70%, pe perioada rămasă din cei 7 ani.","Țin evidența pe ani de proveniență; recuperez în ordinea vechimii.","La fuziuni și divizări pierderea se transferă proporțional cu activele."],
+  tm:"Cod fiscal art. 31."},
+ {id:"prof4",v:1,t:"Dacă am cifră de afaceri peste 50 mil. euro: impozitul minim (IMCA)",s:"Compar impozitul pe profit cu impozitul minim pe cifra de afaceri și plătesc suma mai mare.",
+  f:"IMCA = cotă × (Venituri totale − venituri scăzute de lege − investiții și amortizare, în limitele legii)<br>Cotă 2026: 0,5% (potrivit surselor consultate)",
+  b:["Se aplică dacă cifra de afaceri a anului precedent a depășit 50.000.000 euro.","Se calculează trimestrial, cumulat, și se compară cu impozitul pe profit.","Eliminarea a fost anunțată din 2027: verific actul în vigoare."],
+  tm:"Cod fiscal art. 18^1, modificat prin Legea 239/2025."},
+ {id:"prof5",v:1,t:"Dacă am tranzacții cu afiliați: prețuri de transfer",s:"Prețurile între afiliați trebuie să fie la nivel de piață; dosarul se întocmește peste praguri.",
+  b:["Identific afiliații: deținere directă sau indirectă de minimum 25% sau control efectiv.","Din 2026 se aplică un ordin nou: OPANAF 828/2026 (înlocuiește OPANAF 442/2016) pentru tranzacțiile din 2026.","Mari contribuabili: dosarul se depune anual, electronic prin SPV, în 30 de zile lucrătoare de la termenul declarației anuale de impozit pe profit.","Pragurile vechi (442/2016): 200.000 euro dobânzi, 250.000 euro servicii, 350.000 euro bunuri — noul ordin le-a actualizat; valorile noi sunt de confirmat pe text.","Ceilalți contribuabili: dosar la cererea ANAF, peste praguri mai mici (în ordinul vechi: 50.000 / 50.000 / 100.000 euro).","Servicii intragrup: dovada prestării și a beneficiului, fără servicii duplicate sau de acționar.","Ajustarea făcută de ANAF se calculează la mediana intervalului de piață."],
+  tm:"Cod fiscal art. 11; Cod procedură fiscală art. 108; OPANAF 828/2026 (M.Of. 543 din 2 iulie 2026); OPANAF 442/2016 pentru anii anteriori.",at:"Pentru inspecțiile începute înainte de 1 ianuarie 2027 rămâne aplicabil ordinul vechi, potrivit surselor consultate."},
+ {id:"prof6",v:0,t:"Dacă închid luna",s:"Ordinea contează: întâi documentele, apoi estimările, apoi impozitele.",
+  flow:[{n:"Pasul 1",h:"Documente",d:["Toate facturile din SPV sunt înregistrate","Extrasele de bancă și casa sunt la zi","NIR-uri și descărcare de gestiune","Salarii"]},{n:"Pasul 2",h:"Regularizări",d:["Amortizare","Cheltuieli și venituri în avans (471, 472)","Facturi nesosite și de întocmit (408, 418)","Reevaluare valută","Provizioane și ajustări"]},{n:"Pasul 3",h:"Verificări",d:["Balanța analitică = balanța sintetică","Fișele de stoc = contabilitate","Conturi cu sold nefiresc","TVA: jurnale = 4426 / 4427"]},{n:"Pasul 4",h:"Impozite și raportare",d:["Închidere TVA și D300","Calcul impozit pe profit","Declarații până pe 25","SAF-T","Raport către management"]}],
+  tm:"Legea contabilității 82/1991; OMFP 1802/2014."},
+ {id:"prof7",v:0,t:"Dacă închid anul",s:"Inventar, confirmări de solduri, estimări, impozit, situații financiare.",
+  b:["Inventarierea tuturor activelor, datoriilor și capitalurilor; diferențele înregistrate în anul inventarului.","Confirmări de sold: clienți, furnizori, bănci.","Ajustări: stocuri, creanțe, imobilizări; provizioane: litigii, concedii, garanții, bonusuri.","Impozit pe profit definitiv și, dacă e cazul, impozit amânat.","Repartizarea profitului: rezervă legală, alte destinații.","Situațiile financiare se depun în 150 de zile de la încheierea exercițiului; audit obligatoriu peste criteriile de mărime.","Evenimente ulterioare datei bilanțului: analizez dacă ajustează situațiile."],
+  tm:"Legea 82/1991 art. 7, art. 28 și art. 36; OMFP 2861/2009; OMFP 1802/2014."},
+ {id:"prof8",v:1,t:"Dacă aplic scutirea pentru profitul reinvestit",s:"Profitul investit în echipamente tehnologice, calculatoare și programe este scutit; rezerva se păstrează.",
+  b:["Activele eligibile: echipamente tehnologice, calculatoare, programe informatice, active pentru producție și procesare.","Activul se păstrează cel puțin jumătate din durata de utilizare, cel mult 5 ani.","Suma scutită se repartizează la rezerve; rezerva nu se distribuie (termen de 5 ani introdus prin modificările recente).","Nu se cumulează cu amortizarea accelerată pentru același activ."],
+  tm:"Cod fiscal art. 22 și art. 26 alin. (9^1) (material ANAF)."}
+]},
+{id:"nou",ico:"🚀",name:"Firmă nouă și obligații generale",sub:"ce fac la înființare",color:"#4d7c0f",items:[
+ {id:"nou1",v:1,t:"Dacă înființez o firmă: Registrul unic de control",s:"Orice persoană juridică înregistrată la Registrul Comerțului ține Registrul unic de control (RUC) la sediul social. Îl ridic de la ANAF în 30 de zile de la înființare.",
+  r:[{c:"L-am ridicat la timp și îl țin la sediu",a:"În regulă.",k:"ok"},{c:"Nu l-am ridicat în 30 de zile de la înființare",a:"Amendă de 500–1.000 lei.",k:"bad"},{c:"PFA, întreprindere individuală sau familială",a:"Registrul e opțional.",k:"ok"},{c:"Schimb sediul social",a:"Nu cumpăr alt registru; îl mut la noul sediu.",k:"ok"}],
+  b:["Îl ridic de la unitatea fiscală ANAF în raza căreia e sediul social, fizic, de la ghișeu.","Îl țin la sediul social. Textul legii cere și câte unul la fiecare sediu secundar cu avize sau autorizații de funcționare; unele surse spun că obligația pentru punctele de lucru a fost eliminată (de confirmat).","Controlul începe abia după ce inspectorul îl consemnează în registru; la final se trec numărul și data actului de control.","Registrul arată dacă e „prima constatare”, condiție pentru avertismentul din Legea prevenției."],
+  d:["Registrul unic de control","Actele de control consemnate în el"],
+  tm:"Legea 252/2003 privind registrul unic de control, art. 1, 3, 5–8; Legea 270/2017 a prevenției, art. 6.",at:"Din 2022 există propuneri de RUC electronic în SPV și de abrogare a Legii 252/2003 (L465/2022). Nu am găsit că ar fi fost adoptate; verifică stadiul înainte de a sfătui un client nou."}
+]}
+];
+
+let OC=(function(){try{return Object.assign({arms:{},open:{},q:''},JSON.parse(localStorage.getItem('detaskflow_octo')||'{}'));}catch(e){return {arms:{},open:{},q:''};}})();
+if(!OC.arms)OC.arms={};if(!OC.open)OC.open={};
+let OC_EDIT=false;
+function ocSave(){try{localStorage.setItem('detaskflow_octo',JSON.stringify(OC));}catch(e){}}
+function ocData(){return (ROOT&&Array.isArray(ROOT.octo))?ROOT.octo:OCTO;}
+function ocOwn(){if(!Array.isArray(ROOT.octo))ROOT.octo=JSON.parse(JSON.stringify(OCTO));return ROOT.octo;}
+function ocFind(id){let r=null;ocData().forEach(a=>a.items.forEach((it,i)=>{if(it.id===id)r={a:a,it:it,i:i};}));return r;}
+function ocNorm(x){return String(x||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');}
+function ocText(it){return [it.t,it.s,(it.b||[]).join(' '),(it.d||[]).join(' '),(it.r||[]).map(r=>r.c+' '+r.a).join(' '),(it.flow||[]).map(f=>(f.n||'')+' '+f.h+' '+f.d.join(' ')).join(' '),it.f,it.tm,it.at].join(' ');}
+const OC_V=['de confirmat','din surse secundare','verificat pe textul legii 2026','adăugat de mine'];
+function ocSec(lbl,html){return '<div class="oc-sec"><div class="oc-lbl">'+lbl+'</div>'+html+'</div>';}
+function ocItem(it,armName){
+  const op=!!OC.open[it.id];
+  let h='<div class="oc-item'+(op?' open':'')+'"><div class="oc-row" onclick="ocTog(\''+it.id+'\')"><span class="oc-chev">'+(op?'−':'+')+'</span><span class="oc-t">'+esc(it.t)+(armName?'<span class="oc-in"> · '+esc(armName)+'</span>':'')+'</span>'
+    +(OC_EDIT?'<span class="oc-ed" onclick="event.stopPropagation()"><button class="icon-btn" title="Mai sus" onclick="ocMove(\''+it.id+'\',-1)">▲</button><button class="icon-btn" title="Mai jos" onclick="ocMove(\''+it.id+'\',1)">▼</button><button class="icon-btn" title="Modifică" onclick="ocEditItem(\''+it.id+'\')">✎</button><button class="icon-btn" title="Șterge" onclick="ocDelItem(\''+it.id+'\')">🗑</button></span>':'')+'</div>';
+  if(!op) return h+'</div>';
+  h+='<div class="oc-det">';
+  if(it.s) h+='<div class="oc-s">'+esc(it.s)+'</div>';
+  if(it.r&&it.r.length) h+=ocSec('Dacă → atunci',it.r.map(r=>'<div class="oc-if"><span class="oc-dot oc-'+(r.k||'warn')+'"></span><div><div class="oc-c">'+esc(r.c)+'</div>'+(r.a?'<div class="oc-a">→ '+esc(r.a)+'</div>':'')+'</div></div>').join(''));
+  if(it.flow&&it.flow.length) h+=ocSec('Situații și documente',it.flow.map(f=>'<div class="oc-fc"><div class="oc-fh">'+esc((f.n?f.n+' — ':'')+f.h)+'</div><div class="oc-fd">'+f.d.map(esc).join(' · ')+'</div></div>').join(''));
+  if(it.f) h+=ocSec('Formulă','<div class="oc-f">'+esc(String(it.f).replace(/<br>/g,'\n')).replace(/\n/g,'<br>')+'</div>');
+  if(it.calc==='prot') h+=ocSec('Calculator','<div class="oc-calc"><label>Profit contabil (după impozit)<input type="number" id="ocp1" oninput="ocCalcProt()"></label><label>Cheltuiala cu impozitul pe profit<input type="number" id="ocp2" oninput="ocCalcProt()"></label><label>Cheltuieli de protocol<input type="number" id="ocp3" oninput="ocCalcProt()"></label><div class="oc-res" id="ocpr">Completează cele trei sume.</div></div>');
+  if(it.calc==='prov') h+=ocSec('Calculator','<div class="oc-calc"><label>Creanța neîncasată (lei)<input type="number" id="ocv1" oninput="ocCalcProv()"></label><label>Zile de la scadență<input type="number" id="ocv2" oninput="ocCalcProv()"></label><label class="oc-ck"><input type="checkbox" id="ocv3" onchange="ocCalcProv()"> Client în faliment (am hotărârea)</label><label class="oc-ck"><input type="checkbox" id="ocv4" onchange="ocCalcProv()"> Client afiliat</label><label class="oc-ck"><input type="checkbox" id="ocv5" onchange="ocCalcProv()"> Creanță garantată</label><div class="oc-res" id="ocvr">Completează suma și zilele.</div></div>');
+  if(it.b&&it.b.length) h+=ocSec('Verific','<ul class="oc-b">'+it.b.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>');
+  if(it.d&&it.d.length) h+=ocSec('Documente','<ul class="oc-b">'+it.d.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>');
+  if(it.at) h+=ocSec('Atenție','<div class="oc-at">'+esc(it.at)+'</div>');
+  h+='<div class="oc-tm">'+(it.tm?'§ '+esc(it.tm)+' · ':'')+'<span class="oc-vv'+(it.v===0?' oc-v0':'')+'">'+OC_V[it.v==null?3:it.v]+'</span></div>';
+  return h+'</div></div>';
+}
+function ocArmHtml(a,side){
+  const op=!!OC.arms[a.id];
+  let h='<div class="oc-node'+(op?' open':'')+'"><div class="oc-pill" data-side="'+side+'" onclick="ocArm(\''+a.id+'\')"><span class="oc-ai">'+esc(a.ico||'•')+'</span><span class="oc-an">'+esc(a.name)+'</span>'
+    +(OC_EDIT?'<span class="oc-ed" onclick="event.stopPropagation()"><button class="icon-btn" title="Modifică" onclick="ocEditArm(\''+a.id+'\')">✎</button><button class="icon-btn" title="Șterge" onclick="ocDelArm(\''+a.id+'\')">🗑</button></span>':'<span class="oc-ac">'+a.items.length+'</span>')+'</div>';
+  if(op){h+='<div class="oc-kids">'+a.items.map(it=>ocItem(it)).join('')+(a.items.length?'':'<div class="oc-empty">Nicio speță încă.</div>')+(OC_EDIT?'<button class="ghost oc-add" onclick="ocEditItem(\'\',\''+a.id+'\')">+ speță</button>':'')+'</div>';}
+  return h+'</div>';
+}
+function ocBody(){
+  const D=ocData(),q=ocNorm(OC.q).trim();
+  if(q){
+    const words=q.split(/\s+/);let n=0,h='';
+    D.forEach(a=>a.items.forEach(it=>{const tx=ocNorm(ocText(it));if(words.every(w=>tx.indexOf(w)>=0)){n++;h+=ocItem(it,a.name);}}));
+    return '<div class="oc-found"><div class="oc-fn">'+n+(n===1?' rezultat':' rezultate')+'</div>'+(h||'<div class="oc-empty">Nimic găsit.</div>')+'</div>';
+  }
+  const half=Math.ceil(D.length/2);
+  return '<div class="oc-map" id="oc-map"><svg id="oc-svg"></svg>'
+    +'<div class="oc-col">'+D.slice(0,half).map(a=>ocArmHtml(a,'l')).join('')+'</div>'
+    +'<div class="oc-mid"><div class="oc-oct" id="oc-c" title="Strânge tot" onclick="ocCollapse()">🐙</div>'+(OC_EDIT?'<button class="ghost oc-add" onclick="ocEditArm(\'\')">+ braț</button>'+(Array.isArray(ROOT.octo)?'<button class="ghost oc-add" onclick="ocReset()">↺ conținut inițial</button>':''):'')+'</div>'
+    +'<div class="oc-col">'+D.slice(half).map(a=>ocArmHtml(a,'r')).join('')+'</div></div>';
+}
+function ocDraw(){
+  const m=document.getElementById('oc-map'),sv=document.getElementById('oc-svg'),c=document.getElementById('oc-c');
+  if(!m||!sv||!c||!m.getBoundingClientRect)return;
+  const mr=m.getBoundingClientRect(),cr=c.getBoundingClientRect();
+  sv.setAttribute('width',mr.width);sv.setAttribute('height',mr.height);
+  if(window.innerWidth<=720){sv.innerHTML='';return;}
+  const cx=cr.left-mr.left+cr.width/2,cy=cr.top-mr.top+cr.height/2;let p='';
+  m.querySelectorAll('.oc-pill').forEach(el=>{const r=el.getBoundingClientRect();const ex=(el.dataset.side==='l'?r.right:r.left)-mr.left,ey=r.top-mr.top+r.height/2,mx=(cx+ex)/2;p+='<path d="M'+cx+','+cy+' C'+mx+','+cy+' '+mx+','+ey+' '+ex+','+ey+'"/>';});
+  sv.innerHTML=p;
+}
+function ocRefresh(){const b=document.getElementById('oc-body');if(b){b.innerHTML=ocBody();ocDraw();}}
+function ocArm(id){if(OC.arms[id])delete OC.arms[id];else OC.arms[id]=1;ocSave();ocRefresh();}
+function ocTog(id){if(OC.open[id])delete OC.open[id];else OC.open[id]=1;ocSave();ocRefresh();}
+function ocCollapse(){OC.arms={};OC.open={};ocSave();ocRefresh();}
+function ocSearch(v){OC.q=v;ocSave();ocRefresh();}
+function ocToggleEdit(){OC_EDIT=!OC_EDIT;render();}
+function ocNum(id){const e=document.getElementById(id);return e?(parseFloat(e.value)||0):0;}
+function ocFmt(n){return Math.round(n).toLocaleString('ro-RO')+' lei';}
+function ocCalcProt(){
+  const p=ocNum('ocp1'),i=ocNum('ocp2'),pr=ocNum('ocp3'),r=document.getElementById('ocpr');if(!r)return;
+  const baza=p+i+pr,lim=Math.max(0,baza*0.02),ned=Math.max(0,pr-lim);
+  r.innerHTML='Bază: <b>'+ocFmt(baza)+'</b> · Limită 2%: <b>'+ocFmt(lim)+'</b><br>Deductibil: <b>'+ocFmt(Math.min(pr,lim))+'</b> · Nedeductibil: <b>'+ocFmt(ned)+'</b>';
+}
+function ocCalcProv(){
+  const s=ocNum('ocv1'),z=ocNum('ocv2'),r=document.getElementById('ocvr');if(!r)return;
+  const ck=id=>{const e=document.getElementById(id);return !!(e&&e.checked);};
+  const fal=ck('ocv3'),afi=ck('ocv4'),gar=ck('ocv5');
+  let pct=0,why='';
+  if(afi||gar){pct=0;why=afi?'client afiliat':'creanță garantată';}
+  else if(fal){pct=100;why='faliment, art. 26 alin. (1) lit. j)';}
+  else if(z>270){pct=30;why='peste 270 de zile, art. 26 alin. (1) lit. c)';}
+  else{pct=0;why='sub 270 de zile de la scadență';}
+  r.innerHTML='Provizion contabil: <b>'+ocFmt(s)+'</b> (toată suma)<br>Deductibil '+pct+'%: <b>'+ocFmt(s*pct/100)+'</b> · Nedeductibil: <b>'+ocFmt(s*(100-pct)/100)+'</b><br><span class="oc-why">Motiv: '+why+'</span>';
+}
+/* --- editare --- */
+function ocLines(id){return document.getElementById(id).value.split('\n').map(x=>x.trim()).filter(Boolean);}
+function ocFld(lbl,inner){return '<label class="mini" style="display:block;margin-bottom:8px">'+lbl+inner+'</label>';}
+function ocEditItem(id,armId){
+  const f=id?ocFind(id):null;if(id&&!f)return;const it=f?f.it:{v:3};
+  const K={ok:'+',warn:'!',bad:'-'};
+  const rT=(it.r||[]).map(r=>(K[r.k]||'!')+' '+r.c+' -> '+r.a).join('\n');
+  const fT=(it.flow||[]).map(x=>(x.n?x.n+' — ':'')+x.h+': '+x.d.join('; ')).join('\n');
+  const ta=(i,v,rows,ph)=>'<textarea id="'+i+'" rows="'+rows+'" placeholder="'+esc(ph||'')+'">'+esc(v||'')+'</textarea>';
+  document.getElementById('modal-root').innerHTML='<div class="modal-bg" onclick="if(event.target===this)closeEdit()"><div class="modal"><h2>'+(id?'✎ Speță':'+ Speță nouă')+'</h2><div style="height:10px"></div>'
+    +ocFld('Titlu („Dacă am…”)','<input id="oe-t" style="width:100%" value="'+esc(it.t||'')+'">')
+    +ocFld('Pe scurt',ta('oe-s',it.s,2))
+    +ocFld('Dacă → atunci — un rând fiecare: „condiție -> ce fac”. Început de rând: + în regulă, ! atenție, - nu se poate',ta('oe-r',rT,4,'! Factură cu TVA -> cer notificarea'))
+    +ocFld('Verific — un rând fiecare',ta('oe-b',(it.b||[]).join('\n'),5))
+    +ocFld('Documente — un rând fiecare',ta('oe-d',(it.d||[]).join('\n'),3))
+    +ocFld('Situații — un rând fiecare: „Situația: document; document”',ta('oe-fl',fT,3))
+    +ocFld('Formulă',ta('oe-f',String(it.f||'').replace(/<br>/g,'\n'),2))
+    +ocFld('Atenție',ta('oe-at',it.at,2))
+    +ocFld('Temei legal','<input id="oe-tm" style="width:100%" value="'+esc(it.tm||'')+'">')
+    +ocFld('Cât de sigur e','<select id="oe-v" style="width:100%">'+[3,2,1,0].map(v=>'<option value="'+v+'"'+(v===(it.v==null?3:it.v)?' selected':'')+'>'+OC_V[v]+'</option>').join('')+'</select>')
+    +'<div class="row" style="justify-content:flex-end;margin-top:8px"><button class="ghost" onclick="closeEdit()">Renunță</button><button class="primary" onclick="ocSaveItem(\''+(id||'')+'\',\''+(armId||'')+'\')">Salvează</button></div></div></div>';
+}
+function ocSaveItem(id,armId){
+  const t=document.getElementById('oe-t').value.trim();if(!t){alert('Scrie un titlu.');return;}
+  const D=ocOwn();let it;
+  if(id){D.forEach(a=>a.items.forEach(x=>{if(x.id===id)it=x;}));if(!it)return;}
+  else{const a=D.find(x=>x.id===armId);if(!a)return;it={id:'u'+Date.now().toString(36)};a.items.push(it);OC.open[it.id]=1;ocSave();}
+  const KK={'+':'ok','!':'warn','-':'bad'};
+  it.t=t;it.s=document.getElementById('oe-s').value.trim();
+  it.r=ocLines('oe-r').map(l=>{let k='warn';const m=l.match(/^([+!\-])\s+(.*)$/);if(m){k=KK[m[1]];l=m[2];}const i=l.indexOf('->');return i<0?{c:l,a:'',k:k}:{c:l.slice(0,i).trim(),a:l.slice(i+2).trim(),k:k};});
+  it.b=ocLines('oe-b');it.d=ocLines('oe-d');
+  it.flow=ocLines('oe-fl').map(l=>{const i=l.indexOf(':');return i<0?{n:'',h:l,d:[]}:{n:'',h:l.slice(0,i).trim(),d:l.slice(i+1).split(';').map(x=>x.trim()).filter(Boolean)};});
+  it.f=document.getElementById('oe-f').value.trim();it.at=document.getElementById('oe-at').value.trim();it.tm=document.getElementById('oe-tm').value.trim();it.v=parseInt(document.getElementById('oe-v').value,10);
+  save();closeEdit();
+}
+function ocDelItem(id){const f=ocFind(id);if(!f||!confirm('Șterg speța „'+f.it.t+'”?'))return;ocOwn().forEach(a=>{a.items=a.items.filter(x=>x.id!==id);});delete OC.open[id];ocSave();save();ocRefresh();}
+function ocMove(id,dir){const D=ocOwn();D.forEach(a=>{const i=a.items.findIndex(x=>x.id===id),j=i+dir;if(i<0||j<0||j>=a.items.length)return;const x=a.items[i];a.items[i]=a.items[j];a.items[j]=x;});save();ocRefresh();}
+function ocEditArm(id){
+  const a=id?ocData().find(x=>x.id===id):{ico:'📁',name:''};if(!a)return;
+  document.getElementById('modal-root').innerHTML='<div class="modal-bg" onclick="if(event.target===this)closeEdit()"><div class="modal" style="max-width:420px"><h2>'+(id?'✎ Braț':'+ Braț nou')+'</h2><div style="height:10px"></div>'
+    +ocFld('Nume','<input id="oa-n" style="width:100%" value="'+esc(a.name)+'">')
+    +ocFld('Simbol','<input id="oa-i" style="width:80px;display:block" value="'+esc(a.ico||'')+'">')
+    +'<div class="row" style="justify-content:flex-end;margin-top:8px"><button class="ghost" onclick="closeEdit()">Renunță</button><button class="primary" onclick="ocSaveArm(\''+(id||'')+'\')">Salvează</button></div></div></div>';
+}
+function ocSaveArm(id){
+  const n=document.getElementById('oa-n').value.trim();if(!n){alert('Scrie un nume.');return;}
+  const D=ocOwn();let a=id?D.find(x=>x.id===id):null;
+  if(!a){a={id:'a'+Date.now().toString(36),items:[]};D.push(a);OC.arms[a.id]=1;ocSave();}
+  a.name=n;a.ico=document.getElementById('oa-i').value.trim();save();closeEdit();
+}
+function ocDelArm(id){const a=ocData().find(x=>x.id===id);if(!a||!confirm('Șterg brațul „'+a.name+'” cu toate cele '+a.items.length+' spețe?'))return;ROOT.octo=ocOwn().filter(x=>x.id!==id);save();ocRefresh();}
+function ocReset(){if(!confirm('Revin la conținutul inițial? Toate modificările tale din Caracatiță se pierd.'))return;delete ROOT.octo;save();ocRefresh();}
+window.addEventListener('resize',function(){if(TAB==='caracatita')ocDraw();});
+function viewCaracatita(){
+  setTimeout(ocDraw,0);
+  return '<div class="oc-bar"><input id="oc-q" class="oc-q" placeholder="Caută…" value="'+esc(OC.q)+'" oninput="ocSearch(this.value)"><button class="ghost'+(OC_EDIT?' oc-on':'')+'" onclick="ocToggleEdit()">'+(OC_EDIT?'✓ Gata':'✎ Modifică')+'</button></div><div id="oc-body">'+ocBody()+'</div>';
+}
+
+/* ---------- banc de idei ---------- */
+function viewIdei(){
+  const act=S.ideas.filter(i=>!i.promoted);
+  let h='<div class="card"><h2>💡 Banc de idei</h2><p class="mini" style="margin:4px 0 10px">Parchează aici ideile de implementat „când va fi timp”. Prima linie e titlul; dedesubt detaliezi cât vrei — folosește „- ” pentru buletele și spații la început de rând pentru subpuncte.</p>'
+    +'<textarea id="idea-txt" rows="4" placeholder="Titlul ideii&#10;- primul aspect&#10;- al doilea aspect&#10;   - subpunct"></textarea>'
+    +'<div class="row" style="margin-top:8px;justify-content:flex-end">'+(VIEWALL?'<select id="ia-user">'+ROOT.profiles.map(p=>'<option value="'+p.id+'">👤 '+esc(p.name)+'</option>').join('')+'</select>':'')+'<button class="primary" onclick="addIdea()">Salvează ideea</button></div></div>';
+  h+='<div class="card"><div class="sec-title"><h2>Idei parcate</h2><span class="badge b-blue">'+act.length+'</span></div>'
+    +(act.length?act.map(ideaRow).join(''):'<div class="empty">Nicio idee parcată încă.</div>')+'</div>';
+  const prom=S.ideas.filter(i=>i.promoted);
+  if(prom.length)h+='<div class="card"><details><summary>Idei devenite taskuri ('+prom.length+')</summary>'
+    +prom.map(i=>'<div class="day-item">→ '+esc(ideaTitle(i))+' <span class="mini">· promovată '+fmt(i.promotedAt)+'</span></div>').join('')+'</details></div>';
+  return h;
+}
+function ideaTitle(i){return (i.text||'').split('\n')[0].trim();}
+function ideaBody(i){const l=(i.text||'').split('\n');return l.slice(1).join('\n').trim();}
+function ideaRow(i){
+  const body=ideaBody(i);
+  return '<div class="task"><div class="t-body"><div class="t-title">'+esc(ideaTitle(i))+'</div>'
+    +(body?'<div class="idea-body">'+esc(body)+'</div>':'')
+    +'<div class="t-meta" style="margin-top:6px"><span class="mini">adăugată '+fmt(i.createdAt)+(i.updatedAt?' · modificată '+fmt(i.updatedAt):'')+'</span></div>'
+    +('<div class="row" style="margin-top:6px">'
+    +'<select id="ip-'+i.id+'">'+projOpen().map(p=>'<option value="'+p.id+'">'+esc(p.name)+'</option>').join('')+'</select>'
+    +'<select id="it-'+i.id+'"><option value="imbunatatit">De îmbunătățit (30 zile)</option><option value="normal">Normal (azi)</option><option value="urgent">Prioritar (2 zile lucr.)</option></select>'
+    +'<button class="ghost" onclick="promoteIdea(\''+i.id+'\')">→ Fă-o task</button></div></div>'
+    +'<div><button class="icon-btn" title="Editează ideea" onclick="editIdea(\''+i.id+'\')">✏️</button>'
+    +'<button class="icon-btn" title="Șterge ideea" onclick="deleteIdea(\''+i.id+'\')">✕</button></div>')+'</div>';
+}
+function addIdea(){
+  const el=document.getElementById('idea-txt');const txt=el.value.trim();if(!txt)return;
+  const us=document.getElementById('ia-user');
+  const target=(VIEWALL&&us)?(ROOT.profiles.find(p=>p.id===us.value)||ROOT.profiles[0]).data:S;
+  target.ideas.push({id:'i'+Date.now(),text:txt,createdAt:today()});save();render();
+}
+function editIdea(id){
+  const i=S.ideas.find(x=>x.id===id);if(!i)return;
+  document.getElementById('modal-root').innerHTML=
+    '<div class="modal-bg" onclick="if(event.target===this)closeEdit()"><div class="modal"><h2>✏️ Editează ideea</h2>'
+    +'<p class="mini" style="margin:4px 0 10px">Prima linie = titlul. „- ” pentru buletele, spații pentru subpuncte.</p>'
+    +'<textarea id="ei-txt" rows="10">'+esc(i.text)+'</textarea>'
+    +'<div class="row" style="margin-top:12px;justify-content:flex-end"><button class="ghost" onclick="closeEdit()">Renunță</button>'
+    +'<button class="primary" onclick="saveIdeaEdit(\''+aid(i.id)+'\')">Salvează</button></div></div></div>';
+  setTimeout(()=>{const e=document.getElementById('ei-txt');if(e)e.focus();},50);
+}
+function saveIdeaEdit(id){
+  const i=S.ideas.find(x=>x.id===id);if(!i)return;
+  const txt=document.getElementById('ei-txt').value.trim();
+  if(txt){i.text=txt;i.updatedAt=today();save();}
+  closeEdit();
+}
+function promoteIdea(id){
+  const i=S.ideas.find(x=>x.id===id);if(!i)return;
+  const ipEl=document.getElementById('ip-'+aid(id))||document.getElementById('ip-'+id),itEl=document.getElementById('it-'+aid(id))||document.getElementById('it-'+id);
+  let pidSel=ipEl.value;const po=ownerOf(pidSel);if(po)pidSel=po.rid;
+  const tk=addTask(ideaTitle(i),pidSel,itEl.value,null,null,null,false);
+  const items=ideaBody(i).split('\n').map(s=>s.replace(/^[\s•*\-]+/,'').trim()).filter(Boolean);
+  if(items.length)tk.checklist=items.map(x=>({txt:x,done:false}));
+  i.promoted=true;i.promotedAt=today();save();render();
+}
+function deleteIdea(id){
+  const i=S.ideas.find(x=>x.id===id);if(!i)return;
+  if(!confirm('Ștergi ideea „'+ideaTitle(i)+'”?'))return;
+  S.ideas=S.ideas.filter(x=>x.id!==id);save();render();
+}
+
+const PSTAT={activ:['Activ','b-green'],asteptare:['În așteptare','b-amber'],incheiat:['Încheiat','b-gray']};
+function projCard(p){
+  const st=projStats(p.id);const ts=S.tasks.filter(x=>x.projectId===p.id&&x.status==='active').sort((a,b)=>a.deadline<b.deadline?-1:1);
+  const ps=PSTAT[p.status||'activ']||PSTAT.activ;
+  return '<div class="card"><div class="sec-title"><span class="proj-dot" style="background:'+p.color+'"></span><h2>'+esc(p.name)+'</h2>'
+    +'<span class="badge '+ps[1]+'">'+ps[0]+'</span><span class="badge b-gray">'+st.active+' deschise · '+st.done+' închise</span>'
+    +(st.over?'<span class="badge b-red">'+st.over+' depășite</span>':'')
+    +'<button class="icon-btn" style="margin-left:auto" title="Obiectiv, stadiu, nume" onclick="editProject(\''+p.id+'\')">✏️</button></div>'
+    +(p.obj?'<div class="mini" style="margin:-4px 0 8px">🎯 '+esc(p.obj)+'</div>':('<div class="mini" style="margin:-4px 0 8px;font-style:italic">Fără obiectiv — apasă ✏️ și scrie într-o frază unde vrei să ajungi.</div>'))
+    +'<div class="tbar" style="margin:0 0 4px"><div style="width:'+st.pct+'%"></div></div><div class="mini" style="margin-bottom:8px">'+st.pct+'% realizat ('+st.done+'/'+st.total+')</div>'
+    +(ts.length?ts.map(x=>taskRow(x)).join(''):'<div class="empty">Niciun task deschis.</div>')+'</div>';
+}
+function viewProiecte(){
+  const open=S.projects.filter(p=>p.status!=='incheiat'),closed=S.projects.filter(p=>p.status==='incheiat');
+  let h=open.map(projCard).join('');
+  if(closed.length)h+='<div class="card"><details><summary>Proiecte încheiate ('+closed.length+')</summary>'+closed.map(projCard).join('')+'</details></div>';
+  return h;
+}
+function editProject(id){
+  const p=S.projects.find(x=>x.id===id);if(!p)return;
+  document.getElementById('modal-root').innerHTML='<div class="modal-bg" onclick="if(event.target===this)closeEdit()"><div class="modal"><h2>✏️ Proiect</h2>'
+    +'<label class="mini" style="display:block;margin:12px 0 8px">Nume<input id="ep-name" style="width:100%" value="'+esc(p.name)+'"></label>'
+    +'<label class="mini" style="display:block;margin-bottom:8px">Obiectiv — o frază: ce înseamnă „gata”?<textarea id="ep-obj" rows="2">'+esc(p.obj||'')+'</textarea></label>'
+    +'<label class="mini" style="display:block;margin-bottom:14px">Stadiu<select id="ep-st" style="width:100%">'+Object.keys(PSTAT).map(k=>'<option value="'+k+'"'+(k===(p.status||'activ')?' selected':'')+'>'+PSTAT[k][0]+'</option>').join('')+'</select></label>'
+    +'<div class="row" style="justify-content:flex-end"><button class="ghost" onclick="closeEdit()">Renunță</button><button class="primary" onclick="saveProject(\''+aid(p.id)+'\')">Salvează</button></div></div></div>';
+}
+function saveProject(id){const p=S.projects.find(x=>x.id===id);if(!p)return;
+  const n=document.getElementById('ep-name').value.trim();if(n)p.name=n;
+  p.obj=document.getElementById('ep-obj').value.trim();p.status=document.getElementById('ep-st').value;save();closeEdit();}
+
+function weekDates(){const r=[];for(let i=6;i>=0;i--)r.push(addDays(today(),-i));return r;}
+function viewRapoarte(){
+  const t=today();
+  const propIds=dl(t).proposed, comp=dl(t).completed;
+  const doneOfProposed=comp.filter(c=>propIds.includes(c.id)).length;
+  const pct=propIds.length?Math.round(100*doneOfProposed/propIds.length):0;
+  // daily
+  let h='<div class="card"><h2>📋 Rezumat zilnic — '+fmt(t)+'</h2>'
+    +'<p style="margin:6px 0">Propuse: <b>'+propIds.length+'</b> · Finalizate (total): <b>'+comp.length+'</b> · Realizare din propuse: <b>'+pct+'%</b></p>'
+    +(comp.length?comp.map(c=>'<div class="day-item">✓ '+esc(c.title)+'</div>').join(''):'<div class="empty">Nimic finalizat încă azi.</div>')
+    +'<div style="margin-top:10px"><button class="ghost" onclick="copyReport()">📋 Copiază raportul (pt. email)</button> '+(VIEWALL?'':'<button class="ghost" onclick="startReviewManual()">🧹 Pornește revizuirea săptămânală</button> ')+'<span id="copy-ok" class="mini"></span></div></div>';
+  const alog=(S.autoLog||[]).slice().reverse();
+  h+='<div class="card"><details><summary>🔄 Jurnal modificări automate ('+alog.length+')</summary>'
+    +'<p class="mini" style="margin:6px 0">Ce a reprogramat sistemul singur (recurente, reportări, prelungiri, ștergeri după 3 amânări). Nu te mai întrerupe pe ecranul „Azi" — îl consulți doar când vrei.</p>'
+    +(alog.length?alog.slice(0,60).map(x=>'<div class="day-item mini">'+fmt(x.d)+' — '+x.t+'</div>').join(''):'<div class="empty">Nimic deocamdată.</div>')
+    +'</details></div>';
+  // weekly per project
+  const wk=weekDates();
+  h+='<div class="card"><h2>📊 Săptămâna (ultimele 7 zile) — pe proiecte</h2><table><tr><th>Proiect</th><th>Finalizate</th><th>Active</th><th>Depășite</th><th>Amânări</th><th>Șterse</th></tr>';
+  for(const p of S.projects){
+    let done=0;wk.forEach(d=>{(S.dayLog[d]?.completed||[]).forEach(c=>{if(c.projectId===p.id)done++;});});
+    const act=S.tasks.filter(x=>x.projectId===p.id&&x.status==='active');
+    const over=act.filter(x=>x.deadline<t).length;
+    let post=0;S.tasks.forEach(x=>{if(x.projectId===p.id)(x.postponements||[]).forEach(pp=>{if(wk.includes(pp.date))post++;});});
+    const del=S.deletedLog.filter(x=>x.projectId===p.id&&wk.includes(x.deletedAt)).length;
+    h+='<tr><td><span class="proj-dot" style="background:'+p.color+'"></span>'+esc(p.name)+'</td><td>'+done+'</td><td>'+act.length+'</td><td>'+(over?'<b style="color:var(--red)">'+over+'</b>':'0')+'</td><td>'+post+'</td><td>'+(del?'<b style="color:var(--red)">'+del+'</b>':'0')+'</td></tr>';
+  }
+  h+='</table></div>';
+  // postponement stats
+  const stats={};
+  S.tasks.concat().forEach(x=>{const n=(x.postponements||[]).length;if(n){const k=proj(x.projectId).name;stats[k]=(stats[k]||0)+n;}});
+  h+='<div class="card"><h2>⏳ Statistici amânări (total, taskuri active)</h2>';
+  const ks=Object.keys(stats).sort((a,b)=>stats[b]-stats[a]);
+  h+=ks.length?('<table><tr><th>Proiect</th><th>Amânări</th></tr>'+ks.map(k=>'<tr><td>'+esc(k)+'</td><td>'+stats[k]+'</td></tr>').join('')+'</table><p class="mini" style="margin-top:8px">Unde se adună amânările, acolo e blocajul real.</p>'):'<div class="empty">Nicio amânare înregistrată. Excelent.</div>';
+  h+='</div>';
+  // deleted register
+  h+='<div class="card"><h2>🗑️ Registru taskuri șterse (prioritare, după 3 amânări)</h2>';
+  h+=S.deletedLog.length?('<table><tr><th>Task</th><th>Proiect</th><th>Creat</th><th>Șters</th><th>Amânări</th></tr>'
+    +S.deletedLog.slice().reverse().map(x=>'<tr><td>'+esc(x.title)+'</td><td>'+esc(proj(x.projectId).name)+'</td><td>'+fmt(x.createdAt)+'</td><td>'+fmt(x.deletedAt)+'</td><td>'+x.postponements+'</td></tr>').join('')+'</table>')
+    :'<div class="empty">Niciun task șters. Ține-o tot așa.</div>';
+  h+='</div>';
+  return h;
+}
+function copyReport(){
+  const t=today();const propIds=dl(t).proposed,comp=dl(t).completed;
+  const pct=propIds.length?Math.round(100*comp.filter(c=>propIds.includes(c.id)).length/propIds.length):0;
+  const urg=S.tasks.filter(x=>x.status==='active'&&x.type==='urgent');
+  let txt='RAPORT ZILNIC — '+t+'\n\nPropuse: '+propIds.length+' | Finalizate: '+comp.length+' | Realizare: '+pct+'%\n\nFinalizate:\n'
+    +(comp.map(c=>'  ✓ '+c.title).join('\n')||'  (nimic)')+'\n\nPrioritare deschise:\n'
+    +(urg.map(u=>'  ! '+u.title+' (termen '+u.deadline+(u.renewCount?', amânat '+u.renewCount+'/3':'')+')').join('\n')||'  (niciuna)');
+  navigator.clipboard.writeText(txt).then(()=>{document.getElementById('copy-ok').textContent='Copiat ✓';setTimeout(()=>{const e=document.getElementById('copy-ok');if(e)e.textContent='';},2000);});
+}
+
+function viewSetari(){
+  let h='<div class="card"><h2>👥 Utilizatori</h2><p class="mini" style="margin-bottom:8px">Fiecare utilizator are proiectele, taskurile și setările lui. Comuți din selectorul de sus.</p>'
+    +ROOT.profiles.map(p=>'<div class="day-item" style="display:flex;align-items:center;gap:6px"><span style="flex:1">👤 '+esc(p.name)+(p.id===ROOT.active?' <span class="badge b-blue">activ</span>':'')+'</span>'
+      +'<button class="icon-btn" title="Redenumește" onclick="renameProfile(\''+p.id+'\')">✏️</button>'
+      +(ROOT.profiles.length>1?'<button class="icon-btn" title="Șterge utilizatorul" onclick="deleteProfile(\''+p.id+'\')">✕</button>':'')+'</div>').join('')
+    +'<div class="row" style="margin-top:10px"><button class="ghost" onclick="addProfile()">+ Adaugă utilizator</button></div></div>';
+  h+='<div class="card"><h2>Proiecte</h2><p class="mini" style="margin-bottom:8px">Ordinea de aici se aplică peste tot: la adăugarea taskurilor, în tabul Proiecte și în rapoarte. Primul din listă e cel implicit selectat.</p>'
+    +S.projects.map((p,ix)=>'<div class="day-item" style="display:flex;align-items:center;gap:6px"><span class="proj-dot" style="background:'+p.color+'"></span><span style="flex:1">'+esc(p.name)+'</span>'
+      +'<button class="icon-btn" title="Mai sus"'+(ix===0?' disabled style="opacity:.3"':'')+' onclick="moveProject(\''+p.id+'\',-1)">▲</button>'
+      +'<button class="icon-btn" title="Mai jos"'+(ix===S.projects.length-1?' disabled style="opacity:.3"':'')+' onclick="moveProject(\''+p.id+'\',1)">▼</button>'
+      +'<button class="icon-btn" title="Redenumește" onclick="renameProject(\''+p.id+'\')">✏️</button>'
+      +'<button class="icon-btn" title="Șterge proiectul" onclick="deleteProject(\''+p.id+'\')">✕</button></div>').join('')
+    +'<div class="row" style="margin-top:10px"><input class="grow" id="np-name" placeholder="Proiect nou…"><button class="ghost" onclick="addProject()">Adaugă proiect</button></div></div>';
+  const opt=(vals,cur,unit)=>vals.map(v=>'<option value="'+v+'"'+(v===cur?' selected':'')+'>'+(v===0?'azi':v+' '+unit)+'</option>').join('');
+  h+='<div class="card"><h2>⚙️ Reguli scadențe</h2><p class="mini" style="margin-bottom:10px">Termenele implicite la crearea taskurilor și la prelungirile automate.</p>'
+    +'<div class="row" style="gap:16px;flex-wrap:wrap">'
+    +'<label class="mini">Prioritar<br><select onchange="setCfg(\'urg\',this.value)">'+opt([1,2,3],S.cfg.urg,'zile lucr.')+'</select></label>'
+    +'<label class="mini">Normal<br><select onchange="setCfg(\'norm\',this.value)">'+opt([0,1,2,3],S.cfg.norm,'zile')+'</select></label>'
+    +'<label class="mini">De îmbunătățit<br><select onchange="setCfg(\'imb\',this.value)">'+opt([15,30,45,60],S.cfg.imb,'zile')+'</select></label>'
+    +'<label class="mini">În așteptare (verificare)<br><select onchange="setCfg(\'wait\',this.value)">'+opt([3,5,7,10],S.cfg.wait,'zile lucr.')+'</select></label>'
+    +'</div></div>';
+  h+='<div class="card"><h2>☁️ Sincronizare cloud (GitHub) — recomandat</h2>'
+    +(GH&&GH.gistId
+      ?'<p class="mini" style="margin-bottom:10px;color:var(--green)">Activă pe acest dispozitiv. Datele se salvează automat într-un gist privat GitHub și sunt accesibile de pe orice PC sau telefon (conectezi același token acolo).</p>'
+       +'<div class="row"><button class="ghost" onclick="disconnectGithub()">Deconectează pe acest dispozitiv</button></div>'
+      :'<p class="mini" style="margin-bottom:10px">Funcționează pe orice dispozitiv, inclusiv telefon. Pași (o singură dată): 1) cont gratuit pe github.com · 2) github.com/settings/tokens → „Generate new token (classic)” → bifează doar <b>gist</b> → Generate · 3) copiază token-ul și lipește-l aici:</p>'
+       +'<div class="row"><input class="grow" id="gh-token" type="password" placeholder="Token GitHub (ghp_…)">'
+       +'<button class="primary" onclick="connectGithub()">☁️ Conectează</button></div>'
+       +'<p class="mini" style="margin-top:8px">Pe fiecare dispozitiv nou lipești același token o singură dată. Datele sunt private (gist secret, doar contul tău are acces).</p>')
+    +'</div>';
+  h+='<div class="card"><h2>💾 Sincronizare prin fișier (pCloud)</h2>'
+    +'<p class="mini" style="margin-bottom:10px">Conectează un fișier <b>taskflow-date.json</b> din folderul tău pCloud. Aplicația salvează automat în el la fiecare modificare, pCloud îl sincronizează, iar pe alt PC deschizi același HTML și alegi același fișier — vezi totul la zi, cu istoric complet.'
+    +(FS_OK?'':' <b style="color:var(--red)">Browserul curent nu suportă această funcție — folosește Chrome sau Edge.</b>')+'</p>'
+    +'<div class="row"><button class="primary" onclick="connectFile()">📂 Conectează fișier existent</button>'
+    +'<button class="ghost" onclick="createFile()">＋ Creează fișier nou</button>'
+    +(storageStatus==='file'?'<span class="mini" style="color:var(--green)">Conectat: '+esc(fileName)+'</span>':'')+'</div>'
+    +'<p class="mini" style="margin-top:8px"><b>Pe un calculator nou:</b> deschide HTML-ul → „Conectează fișier existent” → alege taskflow-date.json din pCloud → datele apar imediat. „Creează fișier nou” folosește-l doar prima dată, când fișierul nu există încă.</p>'
+    +'<label class="mini" style="display:block;margin-top:10px"><input type="checkbox" '+(ROOT.autoBk!==0?'checked':'')+' onchange="ROOT.autoBk=this.checked?1:0;save()"> <b>Backup automat zilnic</b> — la prima deschidere din zi se descarcă automat o copie completă a datelor (taskflow-backup-DATA.json). Sfat: setează folderul de descărcări al browserului pe un folder pCloud și backupul ajunge direct în cloud, indiferent de sincronizarea prin fișier.</label>'
+    +'<p class="mini" style="margin-top:8px">Notă: nu lucra simultan pe două PC-uri — ultimul care salvează câștigă.</p></div>';
+  h+='<div class="card"><h2>📘 Cum actualizez aplicația</h2><ol class="mini" style="padding-left:18px;line-height:1.7">'
+    +'<li><b>Fișier nou de la Claude</b> → redenumește-l <b>index.html</b>.</li>'
+    +'<li>github.com → repository-ul <b>Taskflow</b> → <b>Add file → Upload files</b> → trage index.html → <b>Commit changes</b> (înlocuiește automat versiunea veche).</li>'
+    +'<li>După 1-2 minute: pe fiecare dispozitiv <b>Ctrl+F5</b> (pe telefon: reîncarcă pagina). Datele nu sunt atinse — stau în cloud, separat de cod.</li>'
+    +'<li><b>Dispozitiv nou:</b> deschide adresa aplicației → Setări → lipește token-ul GitHub → Conectează. Abia apoi orice import.</li>'
+    +'<li><b>Regula de aur:</b> nu importa și nu conecta fișiere înainte de token — altfel suprascrii cloud-ul cu date goale.</li>'
+    +'<li>Pentru modificări noi: conversație nouă cu Claude, atașezi <b>index.html</b> + <b>MEMORIE_TASKFLOW.md</b> și spui ce vrei.</li></ol></div>';
+  h+='<div class="card"><h2>Date & backup</h2><p class="mini" style="margin-bottom:10px">Export/import manual — util ca backup suplimentar sau dacă browserul nu suportă sincronizarea prin fișier.</p>'
+    +'<div class="row"><button class="ghost" onclick="exportData()">⬇️ Export JSON</button>'
+    +'<label class="ghost" style="cursor:pointer">⬆️ Import JSON<input type="file" accept=".json" style="display:none" onchange="importData(this)"></label></div></div>';
+  return h;
+}
+function addProject(){const n=document.getElementById('np-name').value.trim();if(!n)return;S.projects.push({id:'p'+Date.now(),name:n,color:COLORS[S.projects.length%COLORS.length]});save();render();}
+function setCfg(k,v){S.cfg[k]=+v;save();render();}
+function moveProject(id,dir){
+  const i=S.projects.findIndex(x=>x.id===id);const j=i+dir;
+  if(i<0||j<0||j>=S.projects.length)return;
+  const p=S.projects.splice(i,1)[0];S.projects.splice(j,0,p);
+  save();render();
+}
+function renameProject(id){
+  const p=S.projects.find(x=>x.id===id);if(!p)return;
+  const v=prompt('Nume nou pentru proiect:',p.name);
+  if(v&&v.trim()){p.name=v.trim();save();render();}
+}
+function deleteProject(id){
+  const p=S.projects.find(x=>x.id===id);if(!p)return;
+  if(S.projects.length<=1){alert('Trebuie să rămână cel puțin un proiect.');return;}
+  const n=S.tasks.filter(x=>x.projectId===id).length;
+  if(n){alert('Proiectul „'+p.name+'” are '+n+' taskuri (active sau în arhivă). Mută-le întâi pe alt proiect (✏️ pe task), apoi șterge-l.');return;}
+  if(!confirm('Ștergi proiectul „'+p.name+'”?'))return;
+  S.projects=S.projects.filter(x=>x.id!==id);save();render();
+}
+function exportData(){const a=document.createElement('a');a.href='data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify(ROOT,null,1));a.download='taskflow-backup-'+today()+'.json';a.click();}
+function importData(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const dr=toRoot(JSON.parse(r.result));if(dr){ROOT=dr;S=activeData();save();boot(false);alert('Import reușit.');}else alert('Fișier invalid.');}catch(e){alert('Fișier invalid.');}};r.readAsText(f);}
+
+/* ---------- morning modal ---------- */
+let morningItems=[];
+function showMorning(){
+  morningItems=[];
+  const active=S.tasks.filter(x=>x.status==='active');
+  const urg=active.filter(x=>x.type==='urgent').sort((a,b)=>a.deadline<b.deadline?-1:1);
+  let h='<div class="modal-bg"><div class="modal"><h2>☀️ Bună dimineața! Ce îți propui azi?</h2>'
+    +'<div class="sub">Scrie intențiile zilei. Apoi îți arăt lista din urmă.</div>';
+  if(urg.length)h+='<div class="notif warn"><b>'+urg.length+' prioritare</b> te așteaptă deja — apar primele în listă.</div>';
+  h+='<div class="row" style="margin-bottom:8px"><input class="grow" id="m-title" placeholder="Îmi propun să…" onkeydown="if(event.key===\'Enter\')morningAdd()">'
+    +'<select id="m-proj">'+projOpen().map(p=>'<option value="'+p.id+'">'+esc(p.name)+'</option>').join('')+'</select>'
+    +'<select id="m-type"><option value="normal">Normal (azi)</option><option value="urgent">Prioritar</option><option value="imbunatatit">De îmbunătățit</option><option value="waiting">În așteptare</option></select>'
+    +'<button class="ghost" onclick="morningAdd()">+</button></div>'
+    +'<div id="m-list"></div><div id="m-hint"></div>'
+    +'<div class="row" style="margin-top:14px;justify-content:flex-end"><button class="ghost" onclick="closeMorning()">Sar peste azi</button>'
+    +'<button class="primary" onclick="closeMorning()">Începe ziua →</button></div>'
+    +'</div></div>';
+  document.getElementById('modal-root').innerHTML=h;
+  setTimeout(()=>{const e=document.getElementById('m-title');if(e)e.focus();},50);
+}
+function morningAdd(){
+  const ti=document.getElementById('m-title');const title=ti.value.trim();if(!title)return;
+  const matches=S.tasks.filter(x=>x.status==='active'&&x.createdAt<today()&&similar(title,x.title)>=0.5);
+  const tk=addTask(title,document.getElementById('m-proj').value,document.getElementById('m-type').value,null,null,null,true);
+  morningItems.push(tk);ti.value='';
+  document.getElementById('m-list').innerHTML=morningItems.map(x=>'<div class="day-item">• '+esc(x.title)+' <span class="mini">('+TYPE_LABEL[x.type]+')</span></div>').join('');
+  if(matches.length)document.getElementById('m-hint').innerHTML='<div class="hint">💡 „'+esc(title)+'” seamănă cu taskuri mai vechi: '+matches.map(m=>'„'+esc(m.title)+'”').join(', ')+'. E bine să închizi taskurile istorice, nu să le dublezi.</div>';
+}
+function closeMorning(){document.getElementById('modal-root').innerHTML='';render();if(reviewPending)showReview();}
+
+/* ---------- revizuire săptămânală ---------- */
+let reviewPending=null,REV=null;
+function reviewDueKey(){
+  const wd=new Date(today()+'T12:00:00').getDay();
+  if(wd===5)return weekStart(0);      // vineri: revizuirea săptămânii curente
+  if(wd===1)return weekStart(-1);     // luni: recuperare, dacă vineri a fost sărită
+  return null;
+}
+function startReviewManual(){reviewPending=weekStart(0);REV=null;showReview();}
+function revStagnant(){
+  return S.tasks.filter(x=>x.status==='active'&&x.type!=='waiting'&&!REV.skipped.includes(x.id)
+    &&(((x.rolls||0)>=3)||((x.postponements||[]).filter(p=>p.auto).length>=2)));
+}
+function revOldWait(){
+  const lim=addDays(today(),-14);
+  return S.tasks.filter(x=>x.status==='active'&&x.type==='waiting'&&!REV.skipped.includes(x.id)&&x.createdAt<=lim);
+}
+function showReview(){
+  if(!reviewPending)return;
+  if(!REV)REV={step:1,skipped:[]};
+  let body='',title='';
+  if(REV.step===1){
+    const st=revStagnant();
+    title='Pasul 1/3 · Taskuri stagnante';
+    body=st.length?'<p class="mini" style="margin-bottom:10px">Astea se tot amână. Decide pentru fiecare — nu le mai lăsa să se târască:</p>'
+      +st.map(x=>'<div class="rev-item"><b>'+esc(x.title)+'</b> <span class="mini">· '+esc(proj(x.projectId).name)+' · amânat de '+((x.rolls||0)+(x.postponements||[]).filter(p=>p.auto).length)+' ori</span>'
+        +'<div class="row" style="margin-top:6px"><button class="ghost" onclick="revUrgent(\''+x.id+'\')">🔴 Fă-l prioritar</button>'
+        +'<button class="ghost" onclick="revIdea(\''+x.id+'\')">💡 Mută în Idei</button>'
+        +'<button class="ghost" onclick="revDel(\''+x.id+'\')">✕ Șterge</button>'
+        +'<button class="ghost" onclick="revSkip(\''+x.id+'\')">Lasă-l</button></div></div>').join('')
+      :'<p>Nimic stagnant. 🎉</p>';
+  } else if(REV.step===2){
+    const w=revOldWait();
+    title='Pasul 2/3 · În așteptare de peste 2 săptămâni';
+    body=w.length?'<p class="mini" style="margin-bottom:10px">Aștepți de prea mult. Escaladezi sau închizi:</p>'
+      +w.map(x=>'<div class="rev-item"><b>'+esc(x.title)+'</b> <span class="mini">· de la '+esc(x.delegatedTo||'—')+' · din '+fmt(x.createdAt)+'</span>'
+        +'<div class="row" style="margin-top:6px"><button class="ghost" onclick="revUrgent(\''+x.id+'\')">🔴 Preiau eu (prioritar)</button>'
+        +'<button class="ghost" onclick="revClose(\''+x.id+'\')">✓ Închide</button>'
+        +'<button class="ghost" onclick="revSkip(\''+x.id+'\')">Mai aștept</button></div></div>').join('')
+      :'<p>Nimic vechi în așteptare. 🎉</p>';
+  } else {
+    const wk=weekDates();let tot=0;let rows='';
+    for(const p of S.projects){
+      let n=0;wk.forEach(d=>{(S.dayLog[d]?.completed||[]).forEach(c=>{if(c.projectId===p.id)n++;});});
+      tot+=n;if(n)rows+='<div class="day-item"><span class="proj-dot" style="background:'+p.color+'"></span>'+esc(p.name)+': <b>'+n+'</b></div>';
+    }
+    title='Pasul 3/3 · Săptămâna ta';
+    body='<p style="margin-bottom:8px">Ai finalizat <b style="color:var(--green)">'+tot+'</b> taskuri în ultimele 7 zile.</p>'+(rows||'<p class="mini">Săptămână liniștită.</p>');
+  }
+  document.getElementById('modal-root').innerHTML=
+    '<div class="modal-bg"><div class="modal"><h2>🧹 Revizuire săptămânală</h2><div class="sub">'+title+'</div>'+body
+    +'<div class="row" style="margin-top:14px;justify-content:flex-end">'
+    +(REV.step<3?'<button class="ghost" onclick="finishReview()">Sar peste tot</button><button class="primary" onclick="REV.step++;showReview()">Continuă →</button>'
+      :'<button class="primary" onclick="finishReview()">Încheie revizuirea ✓</button>')
+    +'</div></div></div>';
+}
+function finishReview(){S.lastReview=reviewPending;reviewPending=null;REV=null;save();document.getElementById('modal-root').innerHTML='';render();}
+function revUrgent(id){const tk=S.tasks.find(x=>x.id===id);if(tk){if(tk.type==='waiting')tk.delegatedTo=null;tk.type='urgent';tk.renewCount=0;tk.alert=false;tk.deadline=addWorkDays(today(),2);save();}showReview();}
+function revIdea(id){
+  const tk=S.tasks.find(x=>x.id===id);if(tk){
+    S.ideas.push({id:'i'+Date.now(),text:tk.title+((tk.checklist||[]).length?'\n'+tk.checklist.map(c=>'- '+c.txt).join('\n'):''),createdAt:today()});
+    S.tasks=S.tasks.filter(x=>x.id!==id);save();
+  }showReview();
+}
+function revDel(id){
+  const tk=S.tasks.find(x=>x.id===id);if(tk){
+    S.deletedLog.push({title:tk.title,projectId:tk.projectId,createdAt:tk.createdAt,deletedAt:today(),postponements:(tk.postponements||[]).length,lastDeadline:tk.deadline,reason:'revizuire'});
+    S.tasks=S.tasks.filter(x=>x.id!==id);save();
+  }showReview();
+}
+function revClose(id){
+  const tk=S.tasks.find(x=>x.id===id);if(tk){
+    tk.status='done';tk.doneAt=today();
+    dl(today()).completed.push({id:tk.id,title:tk.title,projectId:tk.projectId,type:tk.type});save();
+  }showReview();
+}
+function revSkip(id){REV.skipped.push(id);showReview();}
+
+/* ---------- boot ---------- */
+function render(){
+  const v=document.getElementById('view');
+  if(VIEWALL){
+    const real=S;S=mergedData();
+    try{
+      v.innerHTML='<div class="mini" style="margin-bottom:8px">👥 <b>Total</b> — toți utilizatorii împreună. Orice modificare ajunge automat la utilizatorul căruia îi aparține taskul; la adăugare alegi utilizatorul din selector.</div>'
+        +(TAB==='setari'?'<div class="card"><div class="empty">Setările sunt per utilizator — comută pe un utilizator din selector.</div></div>'
+        :TAB==='azi'?viewAzi():TAB==='calendar'?viewCalendar():TAB==='toate'?viewToate():TAB==='proiecte'?viewProiecte():TAB==='mindmap'?viewMindmap():TAB==='caracatita'?viewCaracatita():TAB==='idei'?viewIdei():viewRapoarte());
+    }finally{S=real;}
+  }
+  else v.innerHTML=TAB==='azi'?viewAzi():TAB==='calendar'?viewCalendar():TAB==='toate'?viewToate():TAB==='proiecte'?viewProiecte():TAB==='mindmap'?viewMindmap():TAB==='caracatita'?viewCaracatita():TAB==='idei'?viewIdei():TAB==='rapoarte'?viewRapoarte():viewSetari();
+  document.getElementById('notifs').innerHTML='';
+  renderStorageBar();
+  if(TAB==='mindmap'&&!VIEWALL)setTimeout(mmAfterRender,0);
+  const pb=document.getElementById('prof-box');
+  if(pb&&ROOT)pb.innerHTML='<select onchange="switchProfile(this.value)" style="padding:4px 8px;font-size:13px;margin-left:8px">'
+    +ROOT.profiles.map(p=>'<option value="'+p.id+'"'+(p.id===ROOT.active&&!VIEWALL?' selected':'')+'>👤 '+esc(p.name)+'</option>').join('')
+    +'<option value="__all"'+(VIEWALL?' selected':'')+'>👥 Total</option></select>';
+}
+/* ---------- Total editabil: id-urile compuse „utilizator§id” sunt rezolvate către proprietar ---------- */
+let OWNER_CTX=null;
+function ownerOf(id){if(typeof id!=='string'||id.indexOf('§')<0)return null;const k=id.indexOf('§');const pr=ROOT&&ROOT.profiles.find(p=>p.id===id.slice(0,k));return pr?{pr,rid:id.slice(k+1)}:null;}
+function aid(id){return (VIEWALL&&OWNER_CTX)?OWNER_CTX+'§'+id:id;}
+function wrapOwner(name){
+  const f=window[name];if(typeof f!=='function')return;
+  window[name]=function(id){
+    const o=ownerOf(id);if(!o)return f.apply(this,arguments);
+    const args=Array.prototype.slice.call(arguments);args[0]=o.rid;
+    const real=S,prev=OWNER_CTX;S=o.pr.data;OWNER_CTX=o.pr.id;migrateOne(S);
+    try{return f.apply(this,args);}finally{S=real;OWNER_CTX=prev;}
+  };
+}
+['completeTask','deleteTask','editDeadline','editTask','saveEdit','togglePropose','toggleCheck','depAdd','depRemove',
+ 'promoteIdea','deleteIdea','editIdea','saveIdeaEdit','editProject','saveProject','dropApply'].forEach(wrapOwner);
+main();
+</script>
+</body>
+</html>
